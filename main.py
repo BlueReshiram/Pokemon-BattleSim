@@ -1,4 +1,5 @@
 import turtle, os
+from objectCreation import objectCreator
 
 #CONSTANTS:
 spriteMainFilePath = "/Users/main/Desktop/Pokemon-BattleSim/gameObjects"
@@ -11,68 +12,87 @@ instructions = {
 }
 
 class sprite():
-    pass
+    def __init__(self, name: str, drawInstructions: list, pos: list = None):
+        global spriteIDS
+        self.name = name #Name of sprite
+        self.drawInstructions = drawInstructions #Drawing instructions of sprite
+        self.posX, self.posY = pos[0], pos[1] #Position of sprite
+
+        spriteIDS += 1
+        self.spriteID = spriteIDS
+
+    #Moves the sprite to a location
+    def moveTo(self, position: list):
+        offsetX = position[0] - self.posX
+        offsetY = position[1] - self.posY
+
+        self.drawInstructions = objectCreator.offsetDrawingInstructions(
+            instructions=self.drawInstructions,
+            offset=[offsetX,offsetY]
+        )
+
+    #Gets the ID of a sprite
+    def getID(self):
+        return self.spriteID
+
+    def drawSprite(self):
+        objectCreator.drawWithInstructions(self.drawInstructions)
+
 
 class canvas():
-    def addSprite():
-        pass
-    def removeSprite():
-        pass
-    pass
+    def __init__(self):
+        self.sprites = {}
 
-def drawObject(fileDir, t):
-    global instructions
-    with open(fileDir, "r") as file:
-        for line in file:
-            proccesedLine = line.strip("\n")
-            instruction = list(instructions.keys())[list(instructions.values()).index((proccesedLine[0]))]
-            proccesedLine = proccesedLine[1:]
+    def addSprite(self, sprite: sprite):
+        self.sprites[sprite.getID] = sprite
 
-            match instruction:
-                case "goto":
-                    coords = proccesedLine.split(",")
-                    t.goto(float(coords[0]), float(coords[1]))
-                case "penup":
-                    if proccesedLine=="true":
-                        t.penup()
-                    elif proccesedLine=="false":
-                        t.pendown()
-                case "pendown":
-                    if proccesedLine=="true":
-                        t.pendown()
-                    elif proccesedLine=="false":
-                        t.penup()                
-                case "pensize":
-                    pass
-                case "pencolor":
-                    pass
+    def addSprites(self, sprites: list):
+        for sprite in sprites:
+            self.addSprite(sprite)
 
-    screen.update()  
+    def removeSprite(self, ID: int):
+        self.sprites.pop(ID)
 
-def drawBaseLayer(fileDir):
-    drawObject(fileDir, turtle)
+    def removeAllSprites(self):
+        global spriteIDS
+        spriteIDS = 0
+        self.sprites = {}
+
+    def getSprites(self):
+        return self.sprites.values()
+
+    def getSprite(self, ID: int):
+        return self.sprites.get(ID)
+
+
 
 def setup():
-    global screen, spriteFiles, spriteMainFilePath
-
-    screen = turtle.Screen()
-    screen.tracer(0)
-    turtle.penup()
-    turtle.hideturtle()
-    
+    objectCreator.setup()
 
     spriteFiles = {
         "background" : os.path.join(spriteMainFilePath, "background.txt"),
 
     }
 
-    drawBaseLayer(spriteFiles.get("background"))
 
-
-
+def createTextSprite(
+        text: str, 
+        position: list=None, 
+        size: float=None, 
+        alignment: str=None, 
+        buffer: float=None
+    ):
+    return sprite("textSprite") 
 
 def main():
     setup()
 
+    objectCreator.drawText(text="some new text", position=[0,0], s=0.5)
+
+
+    while True:
+        turtle.listen()
+        turtle.update()
+
+
 main()
-screen.mainloop()

@@ -453,6 +453,25 @@ def drawText(
         s: float=None, #Size
         a:str =None #Alignment
     ):
+
+    drawWithInstructions(
+        generateTextInstructions(
+            position,
+            text,
+            buff,
+            s,
+            a
+        )
+    )
+    
+def generateTextInstructions(  
+        position: list, #Position of text
+        text: str, # Text
+        buff: float=None, #Buffer between letters
+        s: float=None, #Size
+        a:str =None #Alignment
+    ):
+    textDrawInstructions = []
     letters = list(text)
     xCenter = position[0]
     yCenter = position[1]
@@ -515,11 +534,13 @@ def drawText(
         )
 
         #Draws the letter
-        drawWithInstructions(instructions=offsetedInstructions)
+        for instruction in offsetedInstructions:
+            textDrawInstructions.append(instruction)
 
         #Spacing so letters don't overlap
         startingX += letterWidth/2 + bufferSpace
-    
+
+    return textDrawInstructions
 
 #Normalize a drawing (will mostly be used in object creation)
 def normalizeDrawingFromFile(
@@ -583,6 +604,7 @@ def setup(
     #Turtle Config
     turtle.penup()
     turtle.clear()
+    turtle.hideturtle()
     screen.tracer(0)
     screen.screensize(400,200)
 
@@ -609,6 +631,8 @@ def setup(
 def testingSetup():
     message("Program Starting")
 
+    turtle.showturtle()
+
     testTurtle = turtle.Turtle()
     testTurtle.shape("circle")
     testTurtle.shapesize(0.25)
@@ -628,7 +652,7 @@ def testingSetup():
     )
 
     drawText(
-        text="I think mission accomplished",
+        text="Some text is here",
         position=[-400,-200],
         a="left",
         s=0.5
@@ -639,11 +663,9 @@ def start():
     pass
 
 def main():
-    global mouseDown, mouseX, mouseY
-
 
     setup(
-        doClearTempFile=False,
+        doClearTempFile=True,
         doTestingSetup=True
     )
 
@@ -652,6 +674,3 @@ def main():
     while True:
         turtle.listen()
         turtle.update()
-
-
-main()
