@@ -594,8 +594,10 @@ def normalizeDrawingFromInstructions(
 
 #Main setup method
 def setup(
+        screenSize: list = [400,200],
         doClearTempFile: bool=True, #Should it clear the temp file
-        doTestingSetup: bool=False #Should run testing operations
+        doTestingSetup: bool=False, #Should run testing operations
+        doBindDrawings: bool=False #Should the functions be binded
     ):
 
     #Vars
@@ -606,15 +608,16 @@ def setup(
     turtle.clear()
     turtle.hideturtle()
     screen.tracer(0)
-    screen.screensize(400,200)
+    screen.screensize(screenSize[0], screenSize[1])
 
     #Bindings
-    screen.onclick(screenClick)
-    screen.onkey(penUp, "q")
-    screen.onkey(penDown, "e")
-    screen.onkey(drawObject, "k")
-    screen.onkey(saveFileKeyBinding, "s")
-    screen.onkey(normalizeDrawingFromFile, "r")
+    if doBindDrawings:
+        screen.onclick(screenClick)
+        screen.onkey(penUp, "q")
+        screen.onkey(penDown, "e")
+        screen.onkey(drawObject, "k")
+        screen.onkey(saveFileKeyBinding, "s")
+        screen.onkey(normalizeDrawingFromFile, "r")
 
 
 
@@ -666,7 +669,8 @@ def main():
 
     setup(
         doClearTempFile=True,
-        doTestingSetup=True
+        doTestingSetup=True,
+        doBindDrawings=True
     )
 
 
