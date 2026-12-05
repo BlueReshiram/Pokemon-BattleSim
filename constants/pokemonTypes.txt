@@ -32,12 +32,12 @@ NIDOQUEEN:Poison,Ground
 NIDORAN_M_:Poison
 NIDORINO:Poison
 NIDOKING:Poison,Ground
-CLEFAIRY:Fairy
-CLEFABLE:Fairy
+CLEFAIRY:NORMAL
+CLEFABLE:NORMAL
 VULPIX:Fire
 NINETALES:Fire
-JIGGLYPUFF:Normal,Fairy
-WIGGLYTUFF:Normal,Fairy
+JIGGLYPUFF:Normal
+WIGGLYTUFF:Normal
 ZUBAT:Poison,Flying
 GOLBAT:Poison,Flying
 ODDISH:Grass,Poison
@@ -78,8 +78,8 @@ PONYTA:Fire
 RAPIDASH:Fire
 SLOWPOKE:Water,Psychic
 SLOWBRO:Water,Psychic
-MAGNEMITE:Electric,Steel
-MAGNETON:Electric,Steel
+MAGNEMITE:Electric
+MAGNETON:Electric
 FARFETCHD:Normal,Flying
 DODUO:Normal,Flying
 DODRIO:Normal,Flying
@@ -119,7 +119,7 @@ GOLDEEN:Water
 SEAKING:Water
 STARYU:Water
 STARMIE:Water,Psychic
-MR. MIME:Psychic,Fairy
+MR_MIME:Psychic
 SCYTHER:Bug,Flying
 JYNX:Ice,Psychic
 ELECTABUZZ:Electric

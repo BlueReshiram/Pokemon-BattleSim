@@ -1,0 +1,165 @@
+ABSORB:Type*Grass,Category*Special,Power*20,Accuracy*100,PP*25,Effect*User recovers half the HP inflicted on opponent.
+ACID:Type*Poison,Category*Special,Power*40,Accuracy*100,PP*30,Effect*May lower opponent's Special Defense.
+ACID_ARMOR:Type*Poison,Category*Status,Power*-1,Accuracy*-1,PP*20,Effect*Sharply raises user's Defense.
+AGILITY:Type*Psychic,Category*Status,Power*-1,Accuracy*-1,PP*30,Effect*Sharply raises user's Speed.
+AMNESIA:Type*Psychic,Category*Status,Power*-1,Accuracy*-1,PP*20,Effect*Sharply raises user's Special Defense.
+AURORA_BEAM:Type*Ice,Category*Special,Power*65,Accuracy*100,PP*20,Effect*May lower opponent's Attack.
+BARRAGE:Type*Normal,Category*Physical,Power*15,Accuracy*85,PP*20,Effect*Hits 2-5 times in one turn.
+BARRIER:Type*Psychic,Category*Status,Power*-1,Accuracy*-1,PP*20,Effect*Sharply raises user's Defense.
+BIDE:Type*Normal,Category*Physical,Power*-1,Accuracy*-1,PP*10,Effect*User takes damage for two turns then strikes back double.
+BIND:Type*Normal,Category*Physical,Power*15,Accuracy*85,PP*20,Effect*Traps opponent; damaging them for 4-5 turns.
+BITE:Type*Dark,Category*Physical,Power*60,Accuracy*100,PP*25,Effect*May cause flinching.
+BLIZZARD:Type*Ice,Category*Special,Power*110,Accuracy*70,PP*5,Effect*May freeze opponent.
+BODY_SLAM:Type*Normal,Category*Physical,Power*85,Accuracy*100,PP*15,Effect*May paralyze opponent.
+BONE_CLUB:Type*Ground,Category*Physical,Power*65,Accuracy*85,PP*20,Effect*May cause flinching.
+BONEMERANG:Type*Ground,Category*Physical,Power*50,Accuracy*90,PP*10,Effect*Hits twice in one turn.
+BUBBLE:Type*Water,Category*Special,Power*40,Accuracy*100,PP*30,Effect*May lower opponent's Speed.
+BUBBLE_BEAM:Type*Water,Category*Special,Power*65,Accuracy*100,PP*20,Effect*May lower opponent's Speed.
+CLAMP:Type*Water,Category*Physical,Power*35,Accuracy*85,PP*15,Effect*Traps opponent; damaging them for 4-5 turns.
+COMET_PUNCH:Type*Normal,Category*Physical,Power*18,Accuracy*85,PP*15,Effect*Hits 2-5 times in one turn.
+CONFUSE_RAY:Type*Ghost,Category*Status,Power*-1,Accuracy*100,PP*10,Effect*Confuses opponent.
+CONFUSION:Type*Psychic,Category*Special,Power*50,Accuracy*100,PP*25,Effect*May confuse opponent.
+CONSTRICT:Type*Normal,Category*Physical,Power*10,Accuracy*100,PP*35,Effect*May lower opponent's Speed by one stage.
+CONVERSION:Type*Normal,Category*Status,Power*-1,Accuracy*-1,PP*30,Effect*Changes user's type to that of its first move.
+COUNTER:Type*Fighting,Category*Physical,Power*-1,Accuracy*100,PP*20,Effect*When hit by a Physical Attack; user strikes back with 2x power.
+CRABHAMMER:Type*Water,Category*Physical,Power*100,Accuracy*90,PP*10,Effect*High critical hit ratio.
+CUT:Type*Normal,Category*Physical,Power*50,Accuracy*95,PP*30,Effect*
+DEFENSE_CURL:Type*Normal,Category*Status,Power*-1,Accuracy*-1,PP*40,Effect*Raises user's Defense.
+DIG:Type*Ground,Category*Physical,Power*80,Accuracy*100,PP*10,Effect*Digs underground on first turn; attacks on second. Can also escape from caves.
+DISABLE:Type*Normal,Category*Status,Power*-1,Accuracy*100,PP*20,Effect*Opponent can't use its last attack for a few turns.
+DIZZY_PUNCH:Type*Normal,Category*Physical,Power*70,Accuracy*100,PP*10,Effect*May confuse opponent.
+DOUBLE_KICK:Type*Fighting,Category*Physical,Power*30,Accuracy*100,PP*30,Effect*Hits twice in one turn.
+DOUBLE_SLAP:Type*Normal,Category*Physical,Power*15,Accuracy*85,PP*10,Effect*Hits 2-5 times in one turn.
+DOUBLE_TEAM:Type*Normal,Category*Status,Power*-1,Accuracy*-1,PP*15,Effect*Raises user's Evasiveness.
+DOUBLE_EDGE:Type*Normal,Category*Physical,Power*120,Accuracy*100,PP*15,Effect*User receives recoil damage.
+DRAGON_RAGE:Type*Dragon,Category*Special,Power*-1,Accuracy*100,PP*10,Effect*Always inflicts 40 HP.
+DREAM_EATER:Type*Psychic,Category*Special,Power*100,Accuracy*100,PP*15,Effect*User recovers half the HP inflicted on a sleeping opponent.
+DRILL_PECK:Type*Flying,Category*Physical,Power*80,Accuracy*100,PP*20,Effect*
+EARTHQUAKE:Type*Ground,Category*Physical,Power*100,Accuracy*100,PP*10,Effect*Power is doubled if opponent is underground from using Dig.
+EGG_BOMB:Type*Normal,Category*Physical,Power*100,Accuracy*75,PP*10,Effect*
+EMBER:Type*Fire,Category*Special,Power*40,Accuracy*100,PP*25,Effect*May burn opponent.
+EXPLOSION:Type*Normal,Category*Physical,Power*250,Accuracy*100,PP*5,Effect*User faints.
+FIRE_BLAST:Type*Fire,Category*Special,Power*110,Accuracy*85,PP*5,Effect*May burn opponent.
+FIRE_PUNCH:Type*Fire,Category*Physical,Power*75,Accuracy*100,PP*15,Effect*May burn opponent.
+FIRE_SPIN:Type*Fire,Category*Special,Power*35,Accuracy*85,PP*15,Effect*Traps opponent; damaging them for 4-5 turns.
+FISSURE:Type*Ground,Category*Physical,Power*-1,Accuracy*30,PP*5,Effect*One-Hit-KO; if it hits.
+FLAMETHROWER:Type*Fire,Category*Special,Power*90,Accuracy*100,PP*15,Effect*May burn opponent.
+FLASH:Type*Normal,Category*Status,Power*-1,Accuracy*100,PP*20,Effect*Lowers opponent's Accuracy.
+FLY:Type*Flying,Category*Physical,Power*90,Accuracy*95,PP*15,Effect*Flies up on first turn; attacks on second turn.
+FOCUS_ENERGY:Type*Normal,Category*Status,Power*-1,Accuracy*-1,PP*30,Effect*Increases critical hit ratio.
+FURY_ATTACK:Type*Normal,Category*Physical,Power*15,Accuracy*85,PP*20,Effect*Hits 2-5 times in one turn.
+FURY_SWIPES:Type*Normal,Category*Physical,Power*18,Accuracy*80,PP*15,Effect*Hits 2-5 times in one turn.
+GLARE:Type*Normal,Category*Status,Power*-1,Accuracy*100,PP*30,Effect*Paralyzes opponent.
+GROWL:Type*Normal,Category*Status,Power*-1,Accuracy*100,PP*40,Effect*Lowers opponent's Attack.
+GROWTH:Type*Normal,Category*Status,Power*-1,Accuracy*-1,PP*20,Effect*Raises user's Attack and Special Attack.
+GUILLOTINE:Type*Normal,Category*Physical,Power*-1,Accuracy*30,PP*5,Effect*One-Hit-KO; if it hits.
+GUST:Type*Flying,Category*Special,Power*40,Accuracy*100,PP*35,Effect*Hits Pokémon using Fly/Bounce/Sky Drop with double power.
+HARDEN:Type*Normal,Category*Status,Power*-1,Accuracy*-1,PP*30,Effect*Raises user's Defense.
+HAZE:Type*Ice,Category*Status,Power*-1,Accuracy*-1,PP*30,Effect*Resets all stat changes.
+HEADBUTT:Type*Normal,Category*Physical,Power*70,Accuracy*100,PP*15,Effect*May cause flinching.
+HIGH_JUMP_KICK:Type*Fighting,Category*Physical,Power*130,Accuracy*90,PP*10,Effect*If it misses; the user loses half their HP.
+HORN_ATTACK:Type*Normal,Category*Physical,Power*65,Accuracy*100,PP*25,Effect*
+HORN_DRILL:Type*Normal,Category*Physical,Power*-1,Accuracy*30,PP*5,Effect*One-Hit-KO; if it hits.
+HYDRO_PUMP:Type*Water,Category*Special,Power*110,Accuracy*80,PP*5,Effect*
+HYPER_BEAM:Type*Normal,Category*Special,Power*150,Accuracy*90,PP*5,Effect*User must recharge next turn.
+HYPER_FANG:Type*Normal,Category*Physical,Power*80,Accuracy*90,PP*15,Effect*May cause flinching.
+HYPNOSIS:Type*Psychic,Category*Status,Power*-1,Accuracy*60,PP*20,Effect*Puts opponent to sleep.
+ICE_BEAM:Type*Ice,Category*Special,Power*90,Accuracy*100,PP*10,Effect*May freeze opponent.
+ICE_PUNCH:Type*Ice,Category*Physical,Power*75,Accuracy*100,PP*15,Effect*May freeze opponent.
+JUMP_KICK:Type*Fighting,Category*Physical,Power*100,Accuracy*95,PP*10,Effect*If it misses; the user loses half their HP.
+KARATE_CHOP:Type*Fighting,Category*Physical,Power*50,Accuracy*100,PP*25,Effect*High critical hit ratio.
+KINESIS:Type*Psychic,Category*Status,Power*-1,Accuracy*80,PP*15,Effect*Lowers opponent's Accuracy.
+LEECH_LIFE:Type*Bug,Category*Physical,Power*80,Accuracy*100,PP*10,Effect*User recovers half the HP inflicted on opponent.
+LEECH_SEED:Type*Grass,Category*Status,Power*-1,Accuracy*90,PP*10,Effect*Drains HP from opponent each turn.
+LEER:Type*Normal,Category*Status,Power*-1,Accuracy*100,PP*30,Effect*Lowers opponent's Defense.
+LICK:Type*Ghost,Category*Physical,Power*30,Accuracy*100,PP*30,Effect*May paralyze opponent.
+LIGHT_SCREEN:Type*Psychic,Category*Status,Power*-1,Accuracy*-1,PP*30,Effect*Halves damage from Special attacks for 5 turns.
+LOVELY_KISS:Type*Normal,Category*Status,Power*-1,Accuracy*75,PP*10,Effect*Puts opponent to sleep.
+LOW_KICK:Type*Fighting,Category*Physical,Power*-1,Accuracy*100,PP*20,Effect*The heavier the opponent; the stronger the attack.
+MEDITATE:Type*Psychic,Category*Status,Power*-1,Accuracy*-1,PP*40,Effect*Raises user's Attack.
+MEGA_DRAIN:Type*Grass,Category*Special,Power*40,Accuracy*100,PP*15,Effect*User recovers half the HP inflicted on opponent.
+MEGA_KICK:Type*Normal,Category*Physical,Power*120,Accuracy*75,PP*5,Effect*
+MEGA_PUNCH:Type*Normal,Category*Physical,Power*80,Accuracy*85,PP*20,Effect*
+METRONOME:Type*Normal,Category*Status,Power*-1,Accuracy*-1,PP*10,Effect*User performs almost any move in the game at random.
+MIMIC:Type*Normal,Category*Status,Power*-1,Accuracy*-1,PP*10,Effect*Copies the opponent's last move.
+MINIMIZE:Type*Normal,Category*Status,Power*-1,Accuracy*-1,PP*10,Effect*Sharply raises user's Evasiveness.
+MIRROR_MOVE:Type*Flying,Category*Status,Power*-1,Accuracy*-1,PP*20,Effect*User performs the opponent's last move.
+MIST:Type*Ice,Category*Status,Power*-1,Accuracy*-1,PP*30,Effect*User's stats cannot be changed for a period of time.
+NIGHT_SHADE:Type*Ghost,Category*Special,Power*-1,Accuracy*100,PP*15,Effect*Inflicts damage equal to user's level.
+PAY_DAY:Type*Normal,Category*Physical,Power*40,Accuracy*100,PP*20,Effect*Money is earned after the battle.
+PECK:Type*Flying,Category*Physical,Power*35,Accuracy*100,PP*35,Effect*
+PETAL_DANCE:Type*Grass,Category*Special,Power*120,Accuracy*100,PP*10,Effect*User attacks for 2-3 turns but then becomes confused.
+PIN_MISSILE:Type*Bug,Category*Physical,Power*25,Accuracy*95,PP*20,Effect*Hits 2-5 times in one turn.
+POISON_GAS:Type*Poison,Category*Status,Power*-1,Accuracy*90,PP*40,Effect*Poisons opponent.
+POISON_POWDER:Type*Poison,Category*Status,Power*-1,Accuracy*75,PP*35,Effect*Poisons opponent.
+POISON_STING:Type*Poison,Category*Physical,Power*15,Accuracy*100,PP*35,Effect*May poison the opponent.
+POUND:Type*Normal,Category*Physical,Power*40,Accuracy*100,PP*35,Effect*
+PSYBEAM:Type*Psychic,Category*Special,Power*65,Accuracy*100,PP*20,Effect*May confuse opponent.
+PSYCHIC:Type*Psychic,Category*Special,Power*90,Accuracy*100,PP*10,Effect*May lower opponent's Special Defense.
+PSYWAVE:Type*Psychic,Category*Special,Power*-1,Accuracy*100,PP*15,Effect*Inflicts damage 50-150% of user's level.
+QUICK_ATTACK:Type*Normal,Category*Physical,Power*40,Accuracy*100,PP*30,Effect*User attacks first.
+RAGE:Type*Normal,Category*Physical,Power*20,Accuracy*100,PP*20,Effect*Raises user's Attack when hit.
+RAZOR_LEAF:Type*Grass,Category*Physical,Power*55,Accuracy*95,PP*25,Effect*High critical hit ratio.
+RAZOR_WIND:Type*Normal,Category*Special,Power*80,Accuracy*100,PP*10,Effect*Charges on first turn; attacks on second. High critical hit ratio.
+RECOVER:Type*Normal,Category*Status,Power*-1,Accuracy*-1,PP*5,Effect*User recovers half its max HP.
+REFLECT:Type*Psychic,Category*Status,Power*-1,Accuracy*-1,PP*20,Effect*Halves damage from Physical attacks for 5 turns.
+REST:Type*Psychic,Category*Status,Power*-1,Accuracy*-1,PP*5,Effect*User sleeps for 2 turns; but user is fully healed.
+ROAR:Type*Normal,Category*Status,Power*-1,Accuracy*-1,PP*20,Effect*In battles; the opponent switches. In the wild; the Pokémon runs.
+ROCK_SLIDE:Type*Rock,Category*Physical,Power*75,Accuracy*90,PP*10,Effect*May cause flinching.
+ROCK_THROW:Type*Rock,Category*Physical,Power*50,Accuracy*90,PP*15,Effect*
+ROLLING_KICK:Type*Fighting,Category*Physical,Power*60,Accuracy*85,PP*15,Effect*May cause flinching.
+SAND_ATTACK:Type*Ground,Category*Status,Power*-1,Accuracy*100,PP*15,Effect*Lowers opponent's Accuracy.
+SCRATCH:Type*Normal,Category*Physical,Power*40,Accuracy*100,PP*35,Effect*
+SCREECH:Type*Normal,Category*Status,Power*-1,Accuracy*85,PP*40,Effect*Sharply lowers opponent's Defense.
+SEISMIC_TOSS:Type*Fighting,Category*Physical,Power*-1,Accuracy*100,PP*20,Effect*Inflicts damage equal to user's level.
+SELF_DESTRUCT:Type*Normal,Category*Physical,Power*200,Accuracy*100,PP*5,Effect*User faints.
+SHARPEN:Type*Normal,Category*Status,Power*-1,Accuracy*-1,PP*30,Effect*Raises user's Attack.
+SING:Type*Normal,Category*Status,Power*-1,Accuracy*55,PP*15,Effect*Puts opponent to sleep.
+SKULL_BASH:Type*Normal,Category*Physical,Power*130,Accuracy*100,PP*10,Effect*Raises Defense on first turn; attacks on second.
+SKY_ATTACK:Type*Flying,Category*Physical,Power*140,Accuracy*90,PP*5,Effect*Charges on first turn; attacks on second. May cause flinching. High critical hit ratio.
+SLAM:Type*Normal,Category*Physical,Power*80,Accuracy*75,PP*20,Effect*
+SLASH:Type*Normal,Category*Physical,Power*70,Accuracy*100,PP*20,Effect*High critical hit ratio.
+SLEEP_POWDER:Type*Grass,Category*Status,Power*-1,Accuracy*75,PP*15,Effect*Puts opponent to sleep.
+SLUDGE:Type*Poison,Category*Special,Power*65,Accuracy*100,PP*20,Effect*May poison opponent.
+SMOG:Type*Poison,Category*Special,Power*30,Accuracy*70,PP*20,Effect*May poison opponent.
+SMOKESCREEN:Type*Normal,Category*Status,Power*-1,Accuracy*100,PP*20,Effect*Lowers opponent's Accuracy.
+SOFT_BOILED:Type*Normal,Category*Status,Power*-1,Accuracy*-1,PP*5,Effect*User recovers half its max HP.
+SOLAR_BEAM:Type*Grass,Category*Special,Power*120,Accuracy*100,PP*10,Effect*Charges on first turn; attacks on second.
+SONIC_BOOM:Type*Normal,Category*Special,Power*-1,Accuracy*90,PP*20,Effect*Always inflicts 20 HP.
+SPIKE_CANNON:Type*Normal,Category*Physical,Power*20,Accuracy*100,PP*15,Effect*Hits 2-5 times in one turn.
+SPLASH:Type*Normal,Category*Status,Power*-1,Accuracy*-1,PP*40,Effect*Doesn't do ANYTHING.
+SPORE:Type*Grass,Category*Status,Power*-1,Accuracy*100,PP*15,Effect*Puts opponent to sleep.
+STOMP:Type*Normal,Category*Physical,Power*65,Accuracy*100,PP*20,Effect*May cause flinching.
+STRENGTH:Type*Normal,Category*Physical,Power*80,Accuracy*100,PP*15,Effect*
+STRING_SHOT:Type*Bug,Category*Status,Power*-1,Accuracy*95,PP*40,Effect*Sharply lowers opponent's Speed.
+STRUGGLE:Type*Normal,Category*Physical,Power*50,Accuracy*-1,PP*-1,Effect*Only usable when all PP are gone. Hurts the user.
+STUN_SPORE:Type*Grass,Category*Status,Power*-1,Accuracy*75,PP*30,Effect*Paralyzes opponent.
+SUBMISSION:Type*Fighting,Category*Physical,Power*80,Accuracy*80,PP*20,Effect*User receives recoil damage.
+SUBSTITUTE:Type*Normal,Category*Status,Power*-1,Accuracy*-1,PP*10,Effect*Uses HP to creates a decoy that takes hits.
+SUPER_FANG:Type*Normal,Category*Physical,Power*-1,Accuracy*90,PP*10,Effect*Always takes off half of the opponent's HP.
+SUPERSONIC:Type*Normal,Category*Status,Power*-1,Accuracy*55,PP*20,Effect*Confuses opponent.
+SURF:Type*Water,Category*Special,Power*90,Accuracy*100,PP*15,Effect*Hits all adjacent Pokémon.
+SWIFT:Type*Normal,Category*Special,Power*60,Accuracy*101,PP*20,Effect*Ignores Accuracy and Evasiveness.
+SWORDS_DANCE:Type*Normal,Category*Status,Power*-1,Accuracy*-1,PP*20,Effect*Sharply raises user's Attack.
+TACKLE:Type*Normal,Category*Physical,Power*40,Accuracy*100,PP*35,Effect*
+TAIL_WHIP:Type*Normal,Category*Status,Power*-1,Accuracy*100,PP*30,Effect*Lowers opponent's Defense.
+TAKE_DOWN:Type*Normal,Category*Physical,Power*90,Accuracy*85,PP*20,Effect*User receives recoil damage.
+TELEPORT:Type*Psychic,Category*Status,Power*-1,Accuracy*-1,PP*20,Effect*Allows user to flee wild battles; also warps player to last PokéCenter.
+THRASH:Type*Normal,Category*Physical,Power*120,Accuracy*100,PP*10,Effect*User attacks for 2-3 turns but then becomes confused.
+THUNDER:Type*Electric,Category*Special,Power*110,Accuracy*70,PP*10,Effect*May paralyze opponent.
+THUNDER_PUNCH:Type*Electric,Category*Physical,Power*75,Accuracy*100,PP*15,Effect*May paralyze opponent.
+THUNDER_SHOCK:Type*Electric,Category*Special,Power*40,Accuracy*100,PP*30,Effect*May paralyze opponent.
+THUNDER_WAVE:Type*Electric,Category*Status,Power*-1,Accuracy*90,PP*20,Effect*Paralyzes opponent.
+THUNDERBOLT:Type*Electric,Category*Special,Power*90,Accuracy*100,PP*15,Effect*May paralyze opponent.
+TOXIC:Type*Poison,Category*Status,Power*-1,Accuracy*90,PP*10,Effect*Badly poisons opponent.
+TRANSFORM:Type*Normal,Category*Status,Power*-1,Accuracy*-1,PP*10,Effect*User takes on the form and attacks of the opponent.
+TRI_ATTACK:Type*Normal,Category*Special,Power*80,Accuracy*100,PP*10,Effect*May paralyze; burn or freeze opponent.
+TWINEEDLE:Type*Bug,Category*Physical,Power*25,Accuracy*100,PP*20,Effect*Hits twice in one turn. May poison opponent.
+VINE_WHIP:Type*Grass,Category*Physical,Power*45,Accuracy*100,PP*25,Effect*
+VISE_GRIP:Type*Normal,Category*Physical,Power*55,Accuracy*100,PP*30,Effect*
+WATER_GUN:Type*Water,Category*Special,Power*40,Accuracy*100,PP*25,Effect*
+WATERFALL:Type*Water,Category*Physical,Power*80,Accuracy*100,PP*15,Effect*May cause flinching.
+WHIRLWIND:Type*Normal,Category*Status,Power*-1,Accuracy*-1,PP*20,Effect*In battles; the opponent switches. In the wild; the Pokémon runs.
+WING_ATTACK:Type*Flying,Category*Physical,Power*60,Accuracy*100,PP*35,Effect*
+WITHDRAW:Type*Water,Category*Status,Power*-1,Accuracy*-1,PP*40,Effect*Raises user's Defense.
+WRAP:Type*Normal,Category*Physical,Power*15,Accuracy*90,PP*20,Effect*Traps opponent; damaging them for 4-5 turns.
