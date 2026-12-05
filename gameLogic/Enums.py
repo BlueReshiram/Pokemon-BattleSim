@@ -1,5 +1,19 @@
 from enum import Enum
 
+pokemonTypes = ["normal", "fire", "water", "electric", "grass", "ice", "fighting", "poison", 
+                "ground", "flying", "psychic", "bug", "ghost", "rock", "dragon"]
+
+class Stats(Enum):
+    HP = "HP"
+    DEFENSE = "DEFENSE"
+    ATTACK = "ATTACK"
+    SPEED = "SPEED"
+    SPATTACK = "SPATK"
+    SPDEFENSE = "SPDEF"
+    ACCURACY = "ACCURACY"
+    EVASIVENESS = "EVASIVENESS"
+
+
 class Types(Enum):
     NORMAL = "Normal"
     FIRE = "Fire"
