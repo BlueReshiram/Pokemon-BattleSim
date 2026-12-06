@@ -1,4 +1,4 @@
-import os, Enums, math
+import os, Enums, math, random
 
 #VARIBLES
 pokemonBaseStats = {}
@@ -95,6 +95,34 @@ class MoveSet():
             return True
         return False
 
+class StatusEffect():
+    def __init__(
+            self, 
+            effect: Enums.StatusEffects,
+            duration: int,
+            pokemon: Pokemon
+        ):
+
+        self.effect = effect
+        self.duration = duration
+        self.pokemon = pokemon
+
+    def getPokemon(self):
+        return self.pokemon
+
+    def getRemainingDuration(self):
+        return self.duration
+
+    def getEffect(self):
+        return self.effect
+
+    def nextTurn(self):
+        self.duration -= 1
+        if self.duration == 0:
+            self.endEffect()
+
+    def endEffect(self):
+        self.pokemon.removeStatusEffect(self)
 
 #Class for each pokemon
 class Pokemon():
@@ -106,13 +134,22 @@ class Pokemon():
 
         ):
 
-        self.statusEffects = []
-        self.invulnerableStages = []
+        self.statusEffects: list[StatusEffect] = []
+        self.invulnerableStages: list[Enums.InvulnerableStages] = []
         
-
         self.pokemon = pokemon
         self.moveset = moveset
         self.level = level
+
+        self.name = str(pokemon.value)[0] + "".join(list(str(pokemon.value).lower())[1:])
+
+        #Special Cases
+        if pokemon == Enums.PokemonList.NIDORAN_F_:
+            self.name = "Nidoran F"
+        if pokemon == Enums.PokemonList.NIDORAN_M_:
+            self.name = "Nidoran M"
+        if pokemon == Enums.PokemonList.MR_MIME:
+            self.name = "Mr Mime"
 
         self.types = getPokemonTypes(pokemon)
 
@@ -125,13 +162,7 @@ class Pokemon():
             Enums.Stats.SPDEFENSE : getBaseSPDefenseStat(pokemon)
         }
         
-        self.statStages = {
-            Enums.Stats.ATTACK : 0,
-            Enums.Stats.DEFENSE : 0,
-            Enums.Stats.SPEED : 0,
-            Enums.Stats.SPATTACK : 0,
-            Enums.Stats.SPDEFENSE : 0
-        }
+        self.resetStatStages()
 
         self.recalculateStats()
 
@@ -143,14 +174,14 @@ class Pokemon():
 
     def calculateBattleStat(stage, stat):
         if stage > 0:
-            return stat * ((2 + stage) / 2)
+            return int(stat * ((2 + stage) / 2))
         elif stage < 0:
-            return stat * (2 / (2 + abs(stage)))
+            return int(stat * (2 / (2 + abs(stage))))
         else:
             return stat
 
     def calculateStat(baseStat, level):
-        return ( ( ( (baseStat*2) + 46 ) * level ) / 100 ) + 5
+        return int(( ( ( ( baseStat * 2 ) + 46 ) * level ) / 100 ) + 5)
 
     def recalculateBattleStats(self):
         self.battleStats = {
@@ -172,9 +203,21 @@ class Pokemon():
             Enums.Stats.SPDEFENSE : self.calculateStat(getBaseSPDefenseStat(self.pokemon), self.level)
         }
 
+    def resetStatStages(self):
+        self.statStages = {
+            Enums.Stats.ATTACK : 0,
+            Enums.Stats.DEFENSE : 0,
+            Enums.Stats.SPEED : 0,
+            Enums.Stats.SPATTACK : 0,
+            Enums.Stats.SPDEFENSE : 0
+        }
+
     def resetAllStats(self):
-        self.recalculateStats()
         self.recalculateBattleStats()
+        self.recalculateStats()
+
+    def getLevel(self) -> int:
+        return self.level
 
     def levelUp(self):
         self.level += 1
@@ -187,7 +230,7 @@ class Pokemon():
         if hpStat < self.hp:
             self.hp = hpStat
 
-    def getTypes(self):
+    def getTypes(self) -> Enums.Types:
         return self.types
 
     def getBaseStat(self, stat: Enums.Stats):
@@ -195,22 +238,30 @@ class Pokemon():
     
     def getStat(self, stat: Enums.Stats):
         return self.stats.get(stat)
-    
+
+    def getBattleStat(self, stat: Enums.Stats):
+        return self.baseStats.get(stat)
+
+    #Stages:
     def getStage(self, stat: Enums.Stats):
         return self.statStages.get(stat)
 
-    def increaseStage(self, stat: Enums.Stats, num: int=1) -> bool:
+    def increaseStatStage(self, stat: Enums.Stats, num: int=1) -> bool:
         if self.getStage(stat) + num <= 6 and self.getStage(stat) + num >= -6:
             self.statStages[stat] += num
             return True
         else:
             return False
 
-    def decreaseStage(self, stat: Enums.Stats, num: int=1) -> bool:
+    def decreaseStatStage(self, stat: Enums.Stats, num: int=1) -> bool:
         if self.getStage(stat) - num <= 6 and self.getStage(stat) - num >= -6:
             self.statStages[stat] -= num
             return True
         else:
+            if self.getStage(stat) - num < 0:
+                self.statStages[stat] = -6
+            else:
+                self.statStages[stat] = 6
             return False
 
     def setStage(self, stat: Enums.Stats, stage: int) -> bool:
@@ -219,8 +270,53 @@ class Pokemon():
             return True
         return False
 
+    #Reset Pokemon's HP
     def resetHP(self):
         self.hp = self.getStat(Enums.Stats.HP)
+
+    def getHP(self):
+        return self.hp
+
+    def damage(self, damage: int):
+        hp -= damage
+
+    def heal(self, hp: int):
+        self.hp += hp
+
+
+
+    #Status Effects:
+    def addStatusEffect(self, effect: StatusEffect) -> bool:
+        if effect not in self.statusEffects:
+            self.statusEffects.append(effect)
+            return True
+        return False
+
+    def removeStatusEffect(self, effect: StatusEffect) -> bool:
+        if effect in self.statusEffects:
+            self.statusEffects.remove(effect)
+            return True
+        return False
+
+    def getStatusEffects(self) -> list[StatusEffect]:
+        return self.statusEffects
+
+    def getBaseStatusEffects(self) -> list[Enums.StatusEffects]:
+        baseStatuseffects = []
+        for effect in self.statusEffects:
+            baseStatuseffects.append(effect.getEffect())
+
+        return baseStatuseffects
+
+    def hasStatusEffect(self, effect: Enums.StatusEffects) -> bool:
+        baseEffects = self.getBaseStatusEffects()
+        if effect in baseEffects:
+            return True
+        return False
+
+    #Invulnerable:
+    def getInvulnerableStages(self) -> list[Enums.InvulnerableStages]:
+        return self.invulnerableStages
 
 class PokemonTeam():
     def __init__(
@@ -373,25 +469,193 @@ def loadConstants():
 
             pokemonMoves[move] = moveData
 
+class damageParameters():
+    def __init__(
+        self,
+        power: int, 
+        attack: int, 
+        defense : int,
+        crit: bool,
+        level: int,
+        type1: float,
+        type2: float,
+        stab: float
+    ):
+        self.power = power
+        self.attack = attack
+        self.defense = defense
+        if crit == True:
+            self.crit = 2
+        else:
+            self.crit = 1
+        self.level = level
+        self.type1 = type1
+        self.type2 = type2
+        self.stab = stab
+
+def calculateDamage(inputs: damageParameters) -> int:
+    val1 = math.floor( ( (2*inputs.level*inputs.crit) / 5 ) + 2 )
+    val2 = math.floor( ( val1 * inputs.power * inputs.attack ) / inputs.defense )
+    val3 = math.floor( val2 / 50 )
+    if val3 > 997:
+        val3 = 997
+    val4 = math.floor( ( val3 + 2 ) * inputs.stab )
+    val5 = math.floor( val4 * inputs.type1 )
+    val6 = val5 * inputs.type2
+    if val6 != 1:
+        val7 = math.floor(val6 * ( random.randint(217, 255) / 255 ) )
+    else:
+        val7 = math.floor(val6)
+
+    return int(val7)
+
+def percentChance(percent: int):
+    if percent >= random.randrange(0,100):
+        return True
+    else:
+        return False
     
 #Calculute the effect a move has
 def pokemonMoveEffects(
-        moveName: str,
-        userLevel: int,
-        enemyLevel: int,
-        userType: Enums.Types,
-        enemyType: Enums.Types,
-        userBaseStats: list[float],
-        enemyBaseStats: list[float],
-        enemyStage: Enums.InvulnerableStages,
-        userMovePP: list[int],
-        userStatsStage: list[int],
-        enemyStagsStage: list[int],
-
-
+        move: Move,
+        enemyPokemon: Pokemon,
+        userPokemon: Pokemon
     ):
 
+
+
+    #MOVES TO BE IMPLEMENTED (That I don't know how to right now):
+    # -Bide
+
+    userPokemon.recalculateBattleStats()
+    enemyPokemon.recalculateBattleStats()
+
     criticalHitRatio = 1/8
+
+    isCrit = False
+    if (random.randrange(0,10000000)/10000000) < criticalHitRatio:
+        isCrit = True
+
+    type1 = 1.0 #To be changed
+    type2 = 1.0 #To be changed
+
+    stab = 1.0
+    if move.getType() in userPokemon.getTypes:
+        stab = 1.5
+
+    power = move.getPower()
+    level = userPokemon.getLevel()
+
+    baseDamageParams = None
+    damage = None
+    attack = None
+    defense = None
+
+    if move.getCatagory == Enums.MoveCatagories.PHYSICAL:
+        attack = userPokemon.getBattleStat(Enums.Stats.ATTACK)
+        defense = userPokemon.getBattleStat(Enums.Stats.DEFENSE)
+
+    if move.getCatagory == Enums.MoveCatagories.SPECIAL:
+        attack = userPokemon.getBattleStat(Enums.Stats.SPATTACK)
+        defense = userPokemon.getBattleStat(Enums.Stats.SPDEFENSE)
+
+    if move.getCatagory != Enums.MoveCatagories.STATUS:
+        baseDamageParams = damageParameters(
+            power=power,
+            attack=attack,
+            defense=defense,
+            crit=isCrit,
+            level=level,
+            type1=type1,
+            type2=type2,
+            stab=stab
+            )
+
+        damage = calculateDamage(damageParameters)
+
+    moveEnum = move.getMove()
+
+    match moveEnum:
+        case Enums.Moves.ABSORB:
+            enemyPokemon.damage(damage)
+            userPokemon.heal(int(math.floor(damage/2)))
+
+        case Enums.Moves.ACID:
+            enemyPokemon.damage(damage)
+            if percentChance(33):
+                enemyPokemon.decreaseStatStage(stat=Enums.Stats.SPDEFENSE)
+
+        case Enums.Moves.ACID_ARMOR:
+            userPokemon.increaseStatStage(stat=Enums.Stats.DEFENSE, num=2)
+
+        case Enums.Moves.AGILITY:
+            userPokemon.increaseStatStage(stat=Enums.Stats.SPEED, num=2)
+
+        case Enums.Moves.AMNESIA:
+            userPokemon.increaseStatStage(stat=Enums.Stats.SPDEFENSE, num=2)
+
+        case Enums.Moves.AURORA_BEAM:
+            enemyPokemon.damage(damage)
+            if percentChance(10):
+                enemyPokemon.decreaseStatStage(stat=Enums.Stats.ATTACK, num=1)
+
+        case Enums.Moves.BARRAGE:
+            pass # WIP
+
+        case Enums.Moves.BARRIER:
+            userPokemon.increaseStatStage(stat=Enums.Stats.DEFENSE, num=2)
+
+        case Enums.Moves.BIDE:
+            pass # WIP
+
+        case Enums.Moves.BIND:
+            enemyPokemon.damage(damage)
+            enemyPokemon.addStatusEffect(
+                StatusEffect(
+                    effect=Enums.StatusEffects.TRAP,
+                    duration=random.randint(4,5),
+                    pokemon=enemyPokemon
+                )
+            )
+
+        case Enums.Moves.BITE:
+            enemyPokemon.damage(damage)
+            if not enemyPokemon.hasStatusEffect(Enums.StatusEffects.SUBSTITUTE):
+                if percentChance(30):
+                    enemyPokemon.addStatusEffect(
+                        StatusEffect(
+                            effect=Enums.StatusEffects.FLINCH,
+                            duration=1,
+                            pokemon=enemyPokemon
+                        )
+                    )
+
+        case Enums.Moves.BLIZZARD:
+            enemyPokemon.damage(damage)
+            if percentChance(10):
+                enemyPokemon.addStatusEffect(
+                    StatusEffect(
+                        effect=Enums.StatusEffects.FREEZE,
+                        duration=-1,
+                        pokemon=enemyPokemon
+                    )
+                )
+
+        case Enums.Moves.BODY_SLAM:
+            if enemyPokemon.hasStatusEffect(Enums.StatusEffects.MINIMIZE):
+                enemyPokemon.damage(damage*2)
+            else:
+                enemyPokemon,damage(damage)
+            if not enemyPokemon.hasStatusEffect(Enums.StatusEffects.SUBSTITUTE):
+                enemyPokemon.addStatusEffect(
+                    StatusEffect(
+                        effect=Enums.StatusEffects.PARALYSIS,
+                        duration=-1,
+                        pokemon=enemyPokemon
+                    )
+                )
+
+        
 
 #Setup
 def setup():

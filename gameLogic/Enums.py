@@ -42,13 +42,15 @@ class StatusEffects(Enum):
     PARALYSIS = "PAR"
     POISON = "PSN"
     SLEEP = "SLP"
+    BAD_POISON = "BPN"
+    MINIMIZE = "temp"
     CONFUSION = "temp"
-    BAD_POISON = "temp"
     FLINCH = "temp"
     TRAP = "temp"
     LEECH_SEED = "temp"
     DISABLE = "temp"
     SUBSTITUTE = "temp"
+    LIGHT_SCREEN = "temp"
 
 class PokemonList(Enum):
     BULBASAUR = 1

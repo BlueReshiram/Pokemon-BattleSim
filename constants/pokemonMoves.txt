@@ -8,7 +8,7 @@ BARRAGE:Type*Normal,Category*Physical,Power*15,Accuracy*85,PP*20,Effect*Hits 2-5
 BARRIER:Type*Psychic,Category*Status,Power*-1,Accuracy*-1,PP*20,Effect*Sharply raises user's Defense.
 BIDE:Type*Normal,Category*Physical,Power*-1,Accuracy*-1,PP*10,Effect*User takes damage for two turns then strikes back double.
 BIND:Type*Normal,Category*Physical,Power*15,Accuracy*85,PP*20,Effect*Traps opponent; damaging them for 4-5 turns.
-BITE:Type*Dark,Category*Physical,Power*60,Accuracy*100,PP*25,Effect*May cause flinching.
+BITE:Type*Normal,Category*Physical,Power*60,Accuracy*100,PP*25,Effect*May cause flinching.
 BLIZZARD:Type*Ice,Category*Special,Power*110,Accuracy*70,PP*5,Effect*May freeze opponent.
 BODY_SLAM:Type*Normal,Category*Physical,Power*85,Accuracy*100,PP*15,Effect*May paralyze opponent.
 BONE_CLUB:Type*Ground,Category*Physical,Power*65,Accuracy*85,PP*20,Effect*May cause flinching.
