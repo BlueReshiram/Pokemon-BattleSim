@@ -45,13 +45,25 @@ class StatusEffects(Enum):
     LEECH_SEED = "temp"
     DISABLE = "temp"
     SUBSTITUTE = "temp"
-    LIGHT_SCREEN = "temp"
     DIG = "temp"
     FLY = "temp"
     BOUNCE = "temp"
     SKY_DROP = "temp"
     CRIT_MULTI = "temp"
     RECHARGE = "temp"
+    ATTACK_RAGE = "temp"
+    CONTINUOUS_RAGE = "temp"
+    RAZOR_WIND_CHARGE = "temp"
+    SKULL_BASH_CHARGE = "temp"
+    SKY_ATTACK_CHARGE = "temp"
+    SOLAR_BEAM_CHARGE = "temp"
+    RESTING = "temp"
+
+class FieldEffects(Enum):
+    LIGHT_SCREEN = "temp"
+    MIST = "temp"
+    REFLECT = "temp"
+
 
 class PokemonList(Enum):
     BULBASAUR = 1
