@@ -31,11 +31,6 @@ class Types(Enum):
     ROCK = "Rock"
     DRAGON = "Dragon"
 
-class InvulnerableStages(Enum):
-    BOUNCE = "Bounce"
-    FLY = "Fly"
-    SKY_DROP = "Sky Drop"
-
 class StatusEffects(Enum):
     BURN = "BRN"
     FREEZE = "FRZ"
@@ -51,6 +46,12 @@ class StatusEffects(Enum):
     DISABLE = "temp"
     SUBSTITUTE = "temp"
     LIGHT_SCREEN = "temp"
+    DIG = "temp"
+    FLY = "temp"
+    BOUNCE = "temp"
+    SKY_DROP = "temp"
+    CRIT_MULTI = "temp"
+    RECHARGE = "temp"
 
 class PokemonList(Enum):
     BULBASAUR = 1
