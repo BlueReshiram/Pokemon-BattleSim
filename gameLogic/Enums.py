@@ -60,6 +60,12 @@ class StatusEffects(Enum):
     CHARGING_MOVE = "temp"
     RESTING = "temp"
 
+class ActionChoice(Enum):
+    EXIT = "Exit"
+    CHANGE_POKEMON = "Pokemon"
+    FIGHT = "Fight"
+    BATTLE_END = "Battle End"
+
 class FieldEffects(Enum):
     LIGHT_SCREEN = "temp"
     MIST = "temp"
