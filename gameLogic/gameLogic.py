@@ -163,8 +163,7 @@ class Pokemon():
         self.moveset = moveset
         self.level = level
 
-
-
+        self.substitute = None
 
         self.name = str(pokemon.value)[0] + "".join(list(str(pokemon.value).lower())[1:])
 
@@ -227,11 +226,15 @@ class Pokemon():
         for effect in self.statusEffects:
             effect.enterField()
 
+        self.removeSubstitute()
+
     def switchOut(self):
         self.resetDamageCounters()
 
         for effect in self.statusEffects:
             effect.leaveField()
+
+        self.removeSubstitute()
 
     def battleEnd(self):
         self.resetAllStats()
@@ -375,6 +378,28 @@ class Pokemon():
 
     def getHP(self):
         return self.hp
+
+    def getSubstitute(self):
+        return self.substitute
+
+    def hasSubstitute(self):
+        if self.substitute == None:
+            return False
+        return True
+
+    def createSubstitute(self):
+        fourthHP = (self.getStat(Enums.Stats.HP)/4)
+        if self.hp > fourthHP:
+            if not self.hasSubstitute:
+                self.damage(Damage(fourthHP, Enums.MoveCatagories.SPECIAL))
+
+
+    def setSubstitute(self, substitute: Substitute):
+        self.substitute = substitute
+
+    def removeSubstitute(self):
+        self.substitute = None
+        self.removeStatusEffect(Enums.StatusEffects.SUBSTITUTE)
 
     def damage(self, damage: Damage):
         intDamage = damage.getDamage()
@@ -662,6 +687,26 @@ def loadConstants():
 
             pokemonMoves[move] = moveData
 
+class Substitute():
+    def __init__(self, pokemon: Pokemon, health: int):
+        self.health = health
+        self.maxHealth = health
+        self.pokemon = pokemon
+
+    def getPokemon(self):
+        return self.pokemon
+
+    def getHealth(self):
+        return self.health
+
+    def damage(self, damage: int):
+        self.health -= damage
+        if damage <= 0:
+            self.faint()
+
+    def faint(self):
+        self.pokemon.removeSubstitute()
+
 class damageParameters():
     def __init__(
         self,
@@ -781,7 +826,11 @@ def pokemonMoveEffects(
     # -Petal Dance Status Effect (ATTACK_RAGE)
     # -Quick attack (priority +1)
     # -Make force swtich for ROAR work
+    # -Make TELEPORT force switch work
     # -Sky Attack Charge
+    # -Make Bad Posiion damage effects
+    # -Make status effects do there things
+    # -Make transform work
 
 
     userPokemon.recalculateBattleStats()
@@ -890,7 +939,7 @@ def pokemonMoveEffects(
 
         case Enums.Moves.BODY_SLAM:
             if enemyPokemon.hasStatusEffect(Enums.StatusEffects.MINIMIZE):
-                enemyPokemon.damage(Damage(damage=damage.getDamage()/2, typeOfDamage=move.getType()))
+                enemyPokemon.damage(Damage(damage=damage.getDamage()/2, typeOfDamage=move.getCatagory()))
             else:
                 enemyPokemon,damage(damage)
             if not enemyPokemon.hasStatusEffect(Enums.StatusEffects.SUBSTITUTE):
@@ -1011,7 +1060,7 @@ def pokemonMoveEffects(
 
         case Enums.Moves.EARTHQUAKE:
             if enemyPokemon.hasStatusEffect(Enums.StatusEffects.DIG):
-                enemyPokemon.damage(Damage(damage=damage.getDamage()*2,typeOfDamage=move.getType()))
+                enemyPokemon.damage(Damage(damage=damage.getDamage()*2,typeOfDamage=move.getCatagory()))
             else:
                 enemyPokemon.damage(damage)
 
@@ -1099,11 +1148,11 @@ def pokemonMoveEffects(
 
         case Enums.Moves.GUST:
             if enemyPokemon.hasStatusEffect(Enums.StatusEffects.FLY):
-                enemyPokemon.damage(Damage(damage.getDamage()*2,move.getType()))
+                enemyPokemon.damage(Damage(damage.getDamage()*2,move.getCatagory()))
             elif enemyPokemon.hasStatusEffect(Enums.StatusEffects.BOUNCE):
-                enemyPokemon.damage(Damage(damage.getDamage()*2,move.getType()))
+                enemyPokemon.damage(Damage(damage.getDamage()*2,move.getCatagory()))
             elif enemyPokemon.hasStatusEffect(Enums.StatusEffects.SKY_DROP):
-                enemyPokemon.damage(Damage(damage.getDamage()*2,move.getType()))
+                enemyPokemon.damage(Damage(damage.getDamage()*2,move.getCatagory()))
             else:
                 enemyPokemon.damage(damage)
 
@@ -1269,7 +1318,7 @@ def pokemonMoveEffects(
             ))
 
         case Enums.Moves.NIGHT_SHADE:
-            enemyPokemon.damage(Damage(damage=userPokemon.getLevel(), typeOfDamage=move.getType()))
+            enemyPokemon.damage(Damage(damage=userPokemon.getLevel(), typeOfDamage=move.getCatagory()))
 
         case Enums.Moves.PAY_DAY:
             pass # WIP
@@ -1312,7 +1361,7 @@ def pokemonMoveEffects(
 
         case Enums.Moves.PSYWAVE:
             damageInt = damage.getDamage() * (random.randint(50,150)/100)
-            damageType = move.getType()
+            damageType = move.getCatagory()
             enemyPokemon.damage(Damage(damage=damageInt, typeOfDamage=damageType))
 
         case Enums.Moves.QUICK_ATTACK:
@@ -1395,7 +1444,7 @@ def pokemonMoveEffects(
             enemyPokemon.decreaseStatStage(stat=Enums.Stats.DEFENSE, num=2)
 
         case Enums.Moves.SEISMIC_TOSS:
-            enemyPokemon.damage(damage=Damage(userPokemon.getLevel(), typeOfDamage=move.getType()))
+            enemyPokemon.damage(damage=Damage(userPokemon.getLevel(), typeOfDamage=move.getCatagory()))
 
         case Enums.Moves.SELF_DESTRUCT:
             enemyPokemon.damage(damage)
@@ -1482,7 +1531,7 @@ def pokemonMoveEffects(
 
         case Enums.Moves.SONIC_BOOM:
             if not enemyPokemon.hasType(Enums.Types.GHOST):
-                enemyPokemon.damage(Damage(damage=20, typeOfDamage=move.getType()))
+                enemyPokemon.damage(Damage(damage=20, typeOfDamage=move.getCatagory()))
 
         case Enums.Moves.SPIKE_CANNON:
             pass # WIP
@@ -1504,8 +1553,104 @@ def pokemonMoveEffects(
         case Enums.Moves.STRENGTH:
             enemyPokemon.damage(damage)
 
-        
-        
+        case Enums.Moves.STRING_SHOT:
+            enemyPokemon.decreaseStatStage(stat=Enums.Stats.SPEED, num=2)
+
+        case Enums.Moves.STRUGGLE:
+            userPokemon.damage(damage)
+
+        case Enums.Moves.STUN_SPORE:
+            if not enemyPokemon.hasType(Enums.Types.ELECTRIC):
+                if not enemyPokemon.hasStatusEffect(Enums.StatusEffects.SUBSTITUTE):
+                    enemyPokemon.applyDefualtParalysis(enemyPokemon)
+
+        case Enums.Moves.SUBMISSION:
+            enemyPokemon.damage(damage)
+            userPokemon.damage(Damage(damage=int(damage.getDamage()/4), typeOfDamage=move.getCatagory()))
+
+        case Enums.Moves.SUBSTITUTE:
+            failed = userPokemon.createSubstitute()
+
+        case Enums.Moves.SUPER_FANG:
+            enemyPokemon.damage(Damage(damage=enemyPokemon.getHP/2, typeOfDamage=move.getCatagory()))
+
+        case Enums.Moves.SUPERSONIC:
+            enemyPokemon.applyDefualtConfusion()
+
+        case Enums.Moves.SURF:
+            enemyPokemon.damage(damage)
+
+        case Enums.Moves.SWIFT:
+            enemyPokemon.damage(damage)
+
+        case Enums.Moves.SWORDS_DANCE:
+            userPokemon.increaseStatStage(stat=Enums.Stats.ATTACK, num=2)
+
+        case Enums.Moves.TACKLE:
+            enemyPokemon.damage(damage)
+
+        case Enums.Moves.TAIL_WHIP:
+            enemyPokemon.decreaseStatStage(stat=Enums.Stats.DEFENSE)
+
+        case Enums.Moves.TAKE_DOWN:
+            enemyPokemon.damage(damage)
+            userPokemon.damage(Damage(damage=int(damage.getDamage()/4), typeOfDamage=move.getCatagory()))
+
+        case Enums.Moves.TELEPORT:
+            pass # WIP
+
+        case Enums.Moves.THRASH:
+            enemyPokemon.damage(damage)
+            userPokemon.addStatusEffect(StatusEffect(
+                effect=Enums.StatusEffects.ATTACK_RAGE,
+                duration=random.randint(2,3)
+            ))
+
+        case Enums.Moves.THUNDER:
+            enemyPokemon.damage(damage)
+            if not enemyPokemon.hasType(Enums.Types.ELECTRIC):
+                if not enemyPokemon.hasSubstitute():
+                    enemyPokemon.percentChanceStatusEffect(percent=30, effect=getDefualtParalysis(enemyPokemon))
+
+        case Enums.Moves.THUNDER_PUNCH:
+            enemyPokemon.damage(damage)
+            if not enemyPokemon.hasType(Enums.Types.ELECTRIC):
+                if not enemyPokemon.hasSubstitute():
+                    enemyPokemon.percentChanceStatusEffect(percent=10, effect=getDefualtParalysis(enemyPokemon))
+
+        case Enums.Moves.THUNDER_SHOCK:
+            enemyPokemon.damage(damage)
+            if not enemyPokemon.hasType(Enums.Types.ELECTRIC):
+                if not enemyPokemon.hasSubstitute():
+                    enemyPokemon.percentChanceStatusEffect(percent=10, effect=getDefualtParalysis(enemyPokemon))
+
+        case Enums.Moves.THUNDER_WAVE:
+            if not enemyPokemon.hasType(Enums.Types.ELECTRIC):
+                if not enemyPokemon.hasSubstitute():
+                    enemyPokemon.applyDefualtParalysis()
+
+        case Enums.Moves.THUNDERBOLT:
+            enemyPokemon.damage(damage)
+            if not enemyPokemon.hasType(Enums.Types.ELECTRIC):
+                if not enemyPokemon.hasSubstitute():
+                    enemyPokemon.percentChanceStatusEffect(percent=10, effect=getDefualtParalysis(enemyPokemon))
+
+        case Enums.Moves.TOXIC:
+            enemyPokemon.addStatusEffect(StatusEffect(
+                effect=Enums.StatusEffects.BAD_POISON,
+                pokemon=enemyPokemon
+            ))
+
+        case Enums.Moves.TRANSFORM:
+            pass # WIP
+
+        case Enums.Moves.TRI_ATTACK:
+            enemyPokemon.damage(damage)
+            if not enemyPokemon.hasSubstitute():
+                enemyPokemon.percentChanceStatusEffect(percent=6.67, effect=Enums.StatusEffects.BURN)
+                enemyPokemon.percentChanceStatusEffect(percent=6.67, effect=Enums.StatusEffects.PARALYSIS)
+                enemyPokemon.percentChanceStatusEffect(percent=6.67, effect=Enums.StatusEffects.FREEZE)
+
 
 
 class FieldEffect():
