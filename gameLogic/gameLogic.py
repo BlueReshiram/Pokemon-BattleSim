@@ -10,7 +10,7 @@ currentField: Field = None
 
 #Class for pokemon moves
 class Move():
-    def __int__(self, move: Enums.Moves, PP: int=None):
+    def __int__(self, move: Enums.Moves, PP: int=None, power: int=None):
         self.move = move
         self.maxPP = getDefualtMovePP(move)
         if PP==None:
@@ -22,7 +22,10 @@ class Move():
         self.effect = getDefautlMoveEffect(move)
         self.catagory = getDefualtMoveCatagory(move)
         self.type = getDefualtMoveType(move)
-        self.power = getDefualtMovePower(move)
+        if power == None:
+            self.power = getDefualtMovePower(move)
+        else:
+            self.power = power
         self.canUse = True
 
     def disable(self):
@@ -43,7 +46,7 @@ class Move():
     def getDescription(self) -> str:
         return self.effect
     def getPower(self) -> int:
-        return self.getPower
+        return self.power
     def getCatagory(self) -> Enums.MoveCatagories:
         return self.catagory
 
@@ -255,11 +258,11 @@ class Pokemon():
     def nextTurn(self):
         self.updateLastAndCurrentDamage()
 
-    def calculateBattleStat(stage, stat):
+    def calculateBattleStat(stage: int, stat: int):
         if stage > 0:
             return int(stat * ((2 + stage) / 2))
         elif stage < 0:
-            return int(stat * (2 / (2 + abs(stage))))
+            return int(stat * (2 / (2 + (-stage))))
         else:
             return stat
 
@@ -268,22 +271,24 @@ class Pokemon():
 
     def recalculateBattleStats(self):
         self.battleStats = {
-            Enums.Stats.ATTACK : self.calculateBattleStat(self.attackStage, self.AttackStat),
-            Enums.Stats.DEFENSE : self.calculateBattleStat(self.defenseStage, self.DefenseStat),
-            Enums.Stats.SPEED : self.calculateBattleStat(self.speedStage, self.SpeedStat),
-            Enums.Stats.SPATTACK : self.calculateBattleStat(self.SPAttackStage, self.SPAttackStat),
-            Enums.Stats.SPDEFENSE : self.calculateBattleStat(self.SPDefenseStage, self.SPDefenseStat)
+            Enums.Stats.ATTACK : self.calculateBattleStat(self.getStage(Enums.Stats.ATTACK), self.getStat(Enums.Stats.ATTACK)),
+            Enums.Stats.DEFENSE : self.calculateBattleStat(self.getStage(Enums.Stats.DEFENSE), self.getStat(Enums.Stats.DEFENSE)),
+            Enums.Stats.SPEED : self.calculateBattleStat(self.getStage(Enums.Stats.SPEED), self.getStat(Enums.Stats.SPEED)),
+            Enums.Stats.SPATTACK : self.calculateBattleStat(self.getStage(Enums.Stats.SPATTACK), self.getStat(Enums.Stats.SPATTACK)),
+            Enums.Stats.SPDEFENSE : self.calculateBattleStat(self.getStage(Enums.Stats.SPDEFENSE), self.getStat(Enums.Stats.SPDEFENSE)),
+            Enums.Stats.ACCURACY : self.calculateBattleStat(self.getStage(Enums.Stats.ACCURACY), 1),
+            Enums.Stats.EVASIVENESS : -self.calculateBattleStat(self.getStage(Enums.Stats.EVASIVENESS), 1)
         }
 
 
     def recalculateStats(self):
         self.stats = {
-            Enums.Stats.HP : self.calculateStat(getBaseHPStat(self.pokemon), self.level),
-            Enums.Stats.ATTACK : self.calculateStat(getBaseAttackStat(self.pokemon), self.level),
-            Enums.Stats.DEFENSE : self.calculateStat(getBaseDefenseStat(self.pokemon), self.level),
-            Enums.Stats.SPEED : self.calculateStat(getBaseSpeedStat(self.pokemon), self.level),
-            Enums.Stats.SPATTACK : self.calculateStat(getBaseSPAttackStat(self.pokemon), self.level),
-            Enums.Stats.SPDEFENSE : self.calculateStat(getBaseSPDefenseStat(self.pokemon), self.level)
+            Enums.Stats.HP : self.calculateStat(getBaseHPStat(self.getPokemon()), self.getLevel()),
+            Enums.Stats.ATTACK : self.calculateStat(getBaseAttackStat(self.getPokemon()), self.getLevel()),
+            Enums.Stats.DEFENSE : self.calculateStat(getBaseDefenseStat(self.getPokemon()), self.getLevel()),
+            Enums.Stats.SPEED : self.calculateStat(getBaseSpeedStat(self.getPokemon()), self.getLevel()),
+            Enums.Stats.SPATTACK : self.calculateStat(getBaseSPAttackStat(self.getPokemon()), self.getLevel()),
+            Enums.Stats.SPDEFENSE : self.calculateStat(getBaseSPDefenseStat(self.getPokemon()), self.getLevel())
         }
 
     def resetStatStages(self):
@@ -292,7 +297,9 @@ class Pokemon():
             Enums.Stats.DEFENSE : 0,
             Enums.Stats.SPEED : 0,
             Enums.Stats.SPATTACK : 0,
-            Enums.Stats.SPDEFENSE : 0
+            Enums.Stats.SPDEFENSE : 0,
+            Enums.Stats.ACCURACY : 0,
+            Enums.Stats.EVASIVENESS : 0
         }
 
     def resetAllStats(self):
@@ -307,6 +314,9 @@ class Pokemon():
     def levelUp(self):
         self.level += 1
         self.resetAllStats()
+
+    def getPokemon(self):
+        return self.pokemon
 
     def setLevel(self, level: int):
         self.level = level
@@ -392,10 +402,20 @@ class Pokemon():
         if self.hp > fourthHP:
             if not self.hasSubstitute:
                 self.damage(Damage(fourthHP, Enums.MoveCatagories.SPECIAL))
+                self.addStatusEffect(StatusEffect(
+                    effect=Enums.StatusEffects.SUBSTITUTE,
+                    pokemon=self,
+                    endWhenOffField=True
+                ))
 
 
     def setSubstitute(self, substitute: Substitute):
         self.substitute = substitute
+        self.addStatusEffect(StatusEffect(
+            effect=Enums.StatusEffects.SUBSTITUTE,
+            pokemon=self,
+            endWhenOffField=True
+        ))
 
     def removeSubstitute(self):
         self.substitute = None
@@ -412,6 +432,10 @@ class Pokemon():
             self.currentTurnStatusDamage += intDamage
         
         self.currentTurnTotalDamage += intDamage
+
+    def damageWithList(self, damage: list[Damage]):
+        for d in damage:
+            self.damage(d)
 
     def heal(self, hp: int):
         self.hp += hp
@@ -431,6 +455,19 @@ class Pokemon():
                 case Enums.StatusEffects.FLINCH:
                     return False
                 case Enums.StatusEffects.CONFUSION:
+                    return False
+        match effect.getEffect():
+            case Enums.StatusEffects.POISON:
+                if self.hasType(Enums.Types.POISON):
+                    return False
+            case Enums.StatusEffects.BURN:
+                if self.hasType(Enums.Types.FIRE):
+                    return False
+            case Enums.StatusEffects.FREEZE:
+                if self.hasType(Enums.Types.ICE):
+                    return False
+            case Enums.StatusEffects.PARALYSIS:
+                if self.hasType(Enums.Types.ELECTRIC):
                     return False
         if effect not in self.statusEffects:
             self.statusEffects.append(effect)
@@ -495,6 +532,13 @@ class Pokemon():
 
     def applyDefualtConfusion(self):
         self.addStatusEffect(getDefualtConfusion(self))
+
+    def applyDefualtCharge(self, duration: int):
+        self.addStatusEffect(StatusEffect(
+            effect=Enums.StatusEffects.CHARGING_MOVE,
+            duration=duration,
+            pokemon=self
+        ))
 
     def faint(self):
         pass # When the pokemon dies (well I guess they don't actually die)
@@ -707,6 +751,25 @@ class Substitute():
     def faint(self):
         self.pokemon.removeSubstitute()
 
+class MoveReturnInfo():
+    def __init__(self, missed: bool=False, failed: bool=False):
+        self.failed = failed
+        self.missed = missed
+
+        if (failed != True) and (missed != True):
+            self.success = True
+        else:
+            self.success = False
+
+    def isSuccess(self) -> bool:
+        return self.success
+
+    def isMissed(self) -> bool:
+        return self.missed
+
+    def isFailed(self) -> bool:
+        return self.failed
+
 class damageParameters():
     def __init__(
         self,
@@ -785,71 +848,102 @@ def calculateDamage(inputs: damageParameters) -> int:
     return int(val7)
 
 def percentChance(percent: int):
-    if percent<1:
+    if percent<=0:
         return False
     if percent >= random.randint(1,100):
         return True
     else:
         return False
 
-#Calculute the effect a move has
-def pokemonMoveEffects(
+def calculateTypeMatchup(moveType: Enums.Types, defenderType: Enums.Types):
+    pass #TODO
+
+def launchMultimoveAttack(
         move: Move,
         enemyPokemon: Pokemon,
-        userPokemon: Pokemon
+        userPokemon: Pokemon,
+        critRatio: float = 1/24
     ):
 
+    basePower = move.getPower()
 
+    randNum = random.randint(1,8)
 
-    #MOVES TO BE IMPLEMENTED (That I don't have the infrasturcture to do right now):
-    # -Maybe fix crit hits and focus energy 
-    # -Bide (take damage then hit back with it)
-    # -Barrage (multi hit)
-    # -Bonemerang (multi hit)
-    # -Commet Punch (multi hit)
-    # -Double Kick (multi hit)
-    # -Double Slap (multi hit)
-    # -Fury Attack (multi hit)
-    # -Fury Swipe (multi hit)
-    # -Pin Missile (multi hit)
-    # -Spike Cannon (mulit hit)
-    # -Move Control for DIG (the status effect needs to be managed)
-    # -Move Control for FLY (same as dig problem)
-    # -Disable (track last moves)
-    # -High jump kick (needs the miss penality)
-    # -Jump Kick (same as high jump kick)
-    # -Pokemon Weights for Low kick
-    # -Mimic (track last pokemon move)
-    # -Miror MOve (kind of same problem as Mimic)
-    # -Make mist field effect work
-    # -Payday (figure out how to make it work)
-    # -Petal Dance Status Effect (ATTACK_RAGE)
-    # -Quick attack (priority +1)
-    # -Make force swtich for ROAR work
-    # -Make TELEPORT force switch work
-    # -Sky Attack Charge
-    # -Make Bad Posiion damage effects
-    # -Make status effects do there things
-    # -Make transform work
-
-
-    userPokemon.recalculateBattleStats()
-    enemyPokemon.recalculateBattleStats()
-
-    if userPokemon.hasStatusEffect(Enums.StatusEffects.CRIT_MULTI):
-        critRateMulti = 4
+    hits = 0
+    if randNum <= 2:
+        hits = randNum
+    elif randNum <= 5:
+        hits = 3
     else:
-        critRateMulti = 1
+        hits = 4
 
-    criticalHitRatio = 1/24 * critRateMulti
+    powers = []
+    for i in range(hits+1):
+        powers.append(basePower*(i+1))
+    powers.pop(0)
 
-    isCrit = False
-    if (random.randrange(1,10000000)/10000000) <= criticalHitRatio:
-        isCrit = True
+    damages = []
+    for power in powers:
+        damages.append(calculateFullDamage(
+            userPokemon=userPokemon,
+            enemyPokemon=enemyPokemon,
+            critRatio=critRatio,
+            move=Move(move=move.getMove(),power=power)
+        ))
 
-    type1 = 1.0 #To be changed
-    type2 = 1.0 #To be changed
+    #Since all the moves just do the damage I can just do this:
+    enemyPokemon.damageWithList(damages)
 
+def doubleWhammy(
+        move: Move,
+        enemyPokemon: Pokemon,
+        userPokemon: Pokemon,
+        critRatio: float
+    ):
+
+    for i in range(2):
+        damage = calculateFullDamage(
+            userPokemon=userPokemon,
+            enemyPokemon=enemyPokemon,
+            critRatio=critRatio,
+            move=move
+        )
+        match move.getMove():
+            case Enums.Moves.TWINEEDLE:
+                enemyPokemon.damage(damage)
+                enemyPokemon.percentChanceStatusEffect(percent=20, effect=getDefualtPoison(enemyPokemon))
+            
+
+def isCrit(critRatio: float):
+    if (random.randrange(1,10000000)/10000000) <= critRatio:
+        return True
+    return False
+
+
+def calculateFullDamage(
+        userPokemon: Pokemon,
+        enemyPokemon: Pokemon,
+        move: Move,
+        critRatio: float=1/24
+    ):
+    if userPokemon.hasStatusEffect(Enums.StatusEffects.CRIT_MULTI):
+        critRateMulti = 4.0
+    else:
+        critRateMulti = 1.0
+
+    criticalHitRatio = critRatio * critRateMulti
+
+    isCrit = isCrit(criticalHitRatio)
+
+    enemyPokemonsTypes = enemyPokemon.getTypes()
+    enemyType1 = enemyPokemonsTypes[0]
+    enemyType2 = 1.0
+    if len(enemyPokemonsTypes) == 2:
+        enemyType2 = enemyPokemonsTypes[1]
+        type2 = calculateTypeMatchup(moveType=move.getType(), defenderType=enemyType2)
+
+    type1 = calculateTypeMatchup(moveType=move.getType(), defenderType=enemyType1)
+    
     stab = 1.0
     if move.getType() in userPokemon.getTypes:
         stab = 1.5
@@ -885,9 +979,68 @@ def pokemonMoveEffects(
 
             damage = Damage(damage=calculateDamage(baseDamageParams), typeOfDamage=move.getCatagory())
 
-    moveEnum = move.getMove()
+    return damage
 
-    match moveEnum:
+#Calculute the effect a move has
+def pokemonMoveEffects(
+        move: Move,
+        enemyPokemon: Pokemon,
+        userPokemon: Pokemon,
+        repitition: int = 1
+    ):
+
+
+
+    #MOVES TO BE IMPLEMENTED (That I don't have the infrasturcture to do right now):
+    # -Bide (take damage then hit back with it)
+    # -Move Control for DIG (the status effect needs to be managed)
+    # -Move Control for FLY (same as dig problem)
+    # -Disable (track last moves)
+    # -Pokemon Weights for Low kick
+    # -Mimic (track last pokemon move)
+    # -Miror MOve (kind of same problem as Mimic)
+    # -Make mist field effect work
+    # -Payday (figure out how to make it work)
+    # -Petal Dance Status Effect (ATTACK_RAGE)
+    # -Quick attack (priority +1)
+    # -Make force swtich for ROAR work
+    # -Make TELEPORT force switch work
+    # -Sky Attack Charge
+    # -Make Bad Posiion damage effects
+    # -Make status effects do their things
+    # -Make transform work
+    # -Whirlwind (force switch)
+
+
+    userPokemon.recalculateBattleStats()
+    enemyPokemon.recalculateBattleStats()
+
+    damage = calculateFullDamage(
+        move=move,
+        userPokemon=userPokemon,
+        enemyPokemon=enemyPokemon
+    )
+
+    #Accuracy check
+    if move.getAccuracy() != None and move.getMove() != Enums.Moves.SWIFT:
+        accuracyStat = userPokemon.getBattleStat(Enums.Stats.ACCURACY)
+        evasionStat = enemyPokemon.getBattleStat(Enums.Stats.EVASIVENESS)
+        moveAccuracy = move.getAccuracy()
+        hitChance = moveAccuracy * accuracyStat * evasionStat
+        if hitChance > 100:
+            hitChance = 100
+        if not percentChance(hitChance):
+            # Recoil from (High) Jump kick
+            if move.getMove() == Enums.Moves.HIGH_JUMP_KICK or move.getMove() == Enums.Moves.JUMP_KICK:
+                userPokemon.damage(Damage(damage=userPokemon.getStat(Enums.Stats.HP)/2, typeOfDamage=move.getCatagory()))
+
+            #To give more info on what happened with the move
+            return MoveReturnInfo(missed=True)
+
+    if repitition > 1:
+        pass #Code to run if it's a multi hit attack
+
+    match move.getMove():
         case Enums.Moves.ABSORB:
             enemyPokemon.damage(damage)
             userPokemon.heal(int(math.floor(damage.getDamage()/2)))
@@ -910,13 +1063,25 @@ def pokemonMoveEffects(
             enemyPokemon.percentChanceStageDecrease(percent=10, stat=Enums.Stats.ATTACK)
 
         case Enums.Moves.BARRAGE:
-            pass # WIP
+            enemyPokemon.damage(damage)
+            launchMultimoveAttack(
+                move=move,
+                enemyPokemon=enemyPokemon,
+                userPokemon=userPokemon
+            )
 
         case Enums.Moves.BARRIER:
             userPokemon.increaseStatStage(stat=Enums.Stats.DEFENSE, num=2)
 
         case Enums.Moves.BIDE:
-            pass # WIP
+            userPokemon.addStatusEffect(effect=StatusEffect(
+                effect=Enums.StatusEffects.BIDE_CHARGE,
+                duration=3,
+                endWhenOffField=True,
+                pokemon=userPokemon
+            ))
+
+            userPokemon.applyDefualtCharge(duration=3)
 
         case Enums.Moves.BIND:
             enemyPokemon.damage(damage)
@@ -952,7 +1117,11 @@ def pokemonMoveEffects(
 
 
         case Enums.Moves.BONEMERANG:
-            pass # WIP
+            doubleWhammy(
+                move=move,
+                enemyPokemon=enemyPokemon,
+                userPokemon=userPokemon
+            )
 
         case Enums.Moves.BUBBLE:
             enemyPokemon.damage(damage)
@@ -973,7 +1142,12 @@ def pokemonMoveEffects(
             )
 
         case Enums.Moves.COMET_PUNCH:
-            pass # WIP
+            enemyPokemon.damage(damage)
+            launchMultimoveAttack(
+                move=move,
+                enemyPokemon=enemyPokemon,
+                userPokemon=userPokemon
+            )
 
         case Enums.Moves.CONFUSE_RAY:
             enemyPokemon.addStatusEffect(getDefualtConfusion(enemyPokemon))
@@ -994,23 +1168,12 @@ def pokemonMoveEffects(
                 enemyPokemon.damage(userPokemon.currentTurnPhysicalDamage * 2)
         
         case Enums.Moves.CRABHAMMER:
-            criticalHitRatio = 1/8 * critRateMulti
-
-            isCrit = False
-            if (random.randrange(0,10000000)/10000000) <= criticalHitRatio:
-                isCrit = True
-
-            enemyPokemon.damage(
-                Damage(
-                    damage=calculateDamage(
-                        damageParameters(
-                            power=power, attack=attack, defense=defense, crit=isCrit,
-                            level=level, type1=type1, type2=type2, stab=stab
-                        )
-                    ),
-                    typeOfDamage=move.getCatagory()
-                )
-            )
+            enemyPokemon.damage(calculateFullDamage(
+                move=move,
+                userPokemon=userPokemon,
+                enemyPokemon=enemyPokemon,
+                critRatio=(1/8)
+            ))
 
         case Enums.Moves.CUT:
             enemyPokemon.damage(damage)
@@ -1027,6 +1190,8 @@ def pokemonMoveEffects(
                 )
             )
 
+            userPokemon.applyDefualtCharge(duration=2)
+
         case Enums.Moves.DISABLE:
             pass # WIP
 
@@ -1035,10 +1200,17 @@ def pokemonMoveEffects(
             enemyPokemon.percentChanceStatusEffect(percent=20, effect=getDefualtConfusion(enemyPokemon))
 
         case Enums.Moves.DOUBLE_KICK:
-            pass # WIP
-
+            doubleWhammy(
+                move=move,
+                enemyPokemon=enemyPokemon,
+                userPokemon=userPokemon
+            )
         case Enums.Moves.DOUBLE_SLAP:
-            pass # WIP
+            launchMultimoveAttack(
+                move=move,
+                enemyPokemon=enemyPokemon,
+                userPokemon=userPokemon
+            )
 
         case Enums.Moves.DOUBLE_TEAM:
             userPokemon.increaseStatStage(stat=Enums.Stats.EVASIVENESS)
@@ -1116,6 +1288,8 @@ def pokemonMoveEffects(
                 )
             )
 
+            userPokemon.applyDefualtCharge(duration=2)
+
         case Enums.Moves.FOCUS_ENERGY:
             userPokemon.addStatusEffect(
                 StatusEffect(
@@ -1126,10 +1300,18 @@ def pokemonMoveEffects(
             )
 
         case Enums.Moves.FURY_ATTACK:
-            pass # WIP
+            launchMultimoveAttack(
+                move=move,
+                enemyPokemon=enemyPokemon,
+                userPokemon=userPokemon
+            )
 
         case Enums.Moves.FURY_SWIPES:
-            pass # WIP
+            launchMultimoveAttack(
+                move=move,
+                enemyPokemon=enemyPokemon,
+                userPokemon=userPokemon
+            )
 
         case Enums.Moves.GLARE:
             if not enemyPokemon.hasStatusEffect(Enums.StatusEffects.SUBSTITUTE):
@@ -1149,8 +1331,6 @@ def pokemonMoveEffects(
         case Enums.Moves.GUST:
             if enemyPokemon.hasStatusEffect(Enums.StatusEffects.FLY):
                 enemyPokemon.damage(Damage(damage.getDamage()*2,move.getCatagory()))
-            elif enemyPokemon.hasStatusEffect(Enums.StatusEffects.BOUNCE):
-                enemyPokemon.damage(Damage(damage.getDamage()*2,move.getCatagory()))
             elif enemyPokemon.hasStatusEffect(Enums.StatusEffects.SKY_DROP):
                 enemyPokemon.damage(Damage(damage.getDamage()*2,move.getCatagory()))
             else:
@@ -1161,8 +1341,31 @@ def pokemonMoveEffects(
 
         case Enums.Moves.HAZE:
             userPokemon.resetStatStages()
+            enemyPokemon.resetStatStages()
+            userPokemon.recalculateBattleStats()
+            enemyPokemon.recalculateBattleStats()
             currentField.clearEnemyFieldEffect()
             currentField.clearUserFieldEffects()
+
+            enemyPokemon.removeStatusEffect(effect=Enums.StatusEffects.BURN)
+            enemyPokemon.removeStatusEffect(effect=Enums.StatusEffects.FREEZE)
+            enemyPokemon.removeStatusEffect(effect=Enums.StatusEffects.PARALYSIS)
+            enemyPokemon.removeStatusEffect(effect=Enums.StatusEffects.SLEEP)
+            enemyPokemon.removeStatusEffect(effect=Enums.StatusEffects.POISON)
+
+            enemyPokemon.removeStatusEffect(effect=Enums.StatusEffects.CONFUSION)
+            userPokemon.removeStatusEffect(effect=Enums.StatusEffects.CONFUSION)
+
+            if enemyPokemon.removeStatusEffect(effect=Enums.StatusEffects.BAD_POISON):
+                enemyPokemon.applyDefualtPoison()
+            if userPokemon.removeStatusEffect(effect=Enums.StatusEffects.BAD_POISON):
+                userPokemon.applyDefualtPoison()
+
+            userPokemon.removeStatusEffect(effect=Enums.StatusEffects.CRIT_MULTI)
+            enemyPokemon.removeStatusEffect(effect=Enums.StatusEffects.CRIT_MULTI)
+
+            enemyPokemon.removeStatusEffect(Enums.StatusEffects.LEECH_SEED)
+            userPokemon.removeStatusEffect(Enums.StatusEffects.LEECH_SEED)
 
         case Enums.Moves.HEADBUTT:
             enemyPokemon.damage(damage)
@@ -1215,23 +1418,12 @@ def pokemonMoveEffects(
             enemyPokemon.damage(damage)
 
         case Enums.Moves.KARATE_CHOP:
-            criticalHitRatio = 1/8 * critRateMulti
-
-            isCrit = False
-            if (random.randrange(0,10000000)/10000000) <= criticalHitRatio:
-                isCrit = True
-
-            enemyPokemon.damage(
-                Damage(
-                    damage=calculateDamage(
-                        damageParameters(
-                            power=power, attack=attack, defense=defense, crit=isCrit,
-                            level=level, type1=type1, type2=type2, stab=stab
-                        )
-                    ),
-                    typeOfDamage=move.getCatagory()
-                )
-            )
+            enemyPokemon.damage(calculateFullDamage(
+                move=move,
+                userPokemon=userPokemon,
+                enemyPokemon=enemyPokemon,
+                critRatio=(1/8)
+            ))
 
         case Enums.Moves.KINESIS:
             enemyPokemon.decreaseStatStage(stat=Enums.Stats.ACCURACY)
@@ -1241,12 +1433,11 @@ def pokemonMoveEffects(
             userPokemon.heal(int(math.floor(damage.getDamage()/2)))
 
         case Enums.Moves.LEECH_SEED:
-            if not enemyPokemon.hasType(Enums.Types.GRASS):
-                enemyPokemon.addStatusEffect(StatusEffect(
-                    effect=Enums.StatusEffects.LEECH_SEED,
-                    pokemon=enemyPokemon,
-                    endWhenOffField=True
-                ))
+            enemyPokemon.addStatusEffect(StatusEffect(
+                effect=Enums.StatusEffects.LEECH_SEED,
+                pokemon=enemyPokemon,
+                endWhenOffField=True
+            ))
 
         case Enums.Moves.LEER:
             enemyPokemon.decreaseStatStage(stat=Enums.Stats.DEFENSE)
@@ -1273,7 +1464,9 @@ def pokemonMoveEffects(
                 ))
 
         case Enums.Moves.LOW_KICK:
-            pass # WIP
+            enemyPokemon.damage(Damage(damage=50, typeOfDamage=move.getCatagory())) 
+            # SHOULD BE REALTED TO WEIGHT OF ENEMY POKEMON
+            # BUT FOR NOW IT'S JUST CONSTANT 50 DAMAGE TODO
 
         case Enums.Moves.MEDITATE:
             userPokemon.increaseStatStage(stat=Enums.Stats.ATTACK)
@@ -1328,13 +1521,20 @@ def pokemonMoveEffects(
 
         case Enums.Moves.PETAL_DANCE:
             enemyPokemon.damage(damage)
+            randomNum = random.randint(2,3)
             userPokemon.addStatusEffect(StatusEffect(
                 effect=Enums.StatusEffects.ATTACK_RAGE,
-                duration=random.randint(2,3)
+                duration=randomNum
             ))
 
+            userPokemon.applyDefualtCharge(duration=randomNum)
+
         case Enums.Moves.PIN_MISSILE:
-            pass # WIP
+            launchMultimoveAttack(
+                move=move,
+                enemyPokemon=enemyPokemon,
+                userPokemon=userPokemon
+            )
 
         case Enums.Moves.POISON_GAS:
             enemyPokemon.applyDefualtPoison()
@@ -1375,23 +1575,12 @@ def pokemonMoveEffects(
             ))
 
         case Enums.Moves.RAZOR_LEAF:
-            criticalHitRatio = 1/8 * critRateMulti
-
-            isCrit = False
-            if (random.randrange(0,10000000)/10000000) <= criticalHitRatio:
-                isCrit = True
-
-            enemyPokemon.damage(
-                Damage(
-                    damage=calculateDamage(
-                        damageParameters(
-                            power=power, attack=attack, defense=defense, crit=isCrit,
-                            level=level, type1=type1, type2=type2, stab=stab
-                        )
-                    ),
-                    typeOfDamage=move.getCatagory()
-                )
-            )
+            enemyPokemon.damage(calculateFullDamage(
+                move=move,
+                userPokemon=userPokemon,
+                enemyPokemon=enemyPokemon,
+                critRatio=(1/8)
+            ))
 
         case Enums.Moves.RAZOR_WIND:
             userPokemon.addStatusEffect(StatusEffect(
@@ -1400,6 +1589,8 @@ def pokemonMoveEffects(
                 endWhenOffField=True,
                 pokemon=userPokemon
             ))
+
+            userPokemon.applyDefualtCharge(duration=2)
 
         case Enums.Moves.RECOVER:
             userPokemon.heal(int(userPokemon.getStat(Enums.Stats.HP)/2))
@@ -1469,6 +1660,9 @@ def pokemonMoveEffects(
                 endWhenOffField=True
             ))
 
+            userPokemon.applyDefualtCharge(duration=2)
+
+
         case Enums.Moves.SKY_ATTACK:
             userPokemon.addStatusEffect(StatusEffect(
                 effect=Enums.StatusEffects.SKY_ATTACK_CHARGE,
@@ -1477,27 +1671,18 @@ def pokemonMoveEffects(
                 endWhenOffField=True
             ))
 
+            userPokemon.applyDefualtCharge(duration=2)
+
         case Enums.Moves.SLAM:
             enemyPokemon.damage(damage)
 
         case Enums.Moves.SLASH:
-            criticalHitRatio = 1/8 * critRateMulti
-
-            isCrit = False
-            if (random.randrange(0,10000000)/10000000) <= criticalHitRatio:
-                isCrit = True
-
-            enemyPokemon.damage(
-                Damage(
-                    damage=calculateDamage(
-                        damageParameters(
-                            power=power, attack=attack, defense=defense, crit=isCrit,
-                            level=level, type1=type1, type2=type2, stab=stab
-                        )
-                    ),
-                    typeOfDamage=move.getCatagory()
-                )
-            )
+            enemyPokemon.damage(calculateFullDamage(
+                move=move,
+                userPokemon=userPokemon,
+                enemyPokemon=enemyPokemon,
+                critRatio=(1/8)
+            ))
         
         case Enums.Moves.SLEEP_POWDER:
             enemyPokemon.addStatusEffect(StatusEffect(
@@ -1529,12 +1714,19 @@ def pokemonMoveEffects(
                 endWhenOffField=True
             ))
 
+            userPokemon.applyDefualtCharge(duration=2)
+
+
         case Enums.Moves.SONIC_BOOM:
             if not enemyPokemon.hasType(Enums.Types.GHOST):
                 enemyPokemon.damage(Damage(damage=20, typeOfDamage=move.getCatagory()))
 
         case Enums.Moves.SPIKE_CANNON:
-            pass # WIP
+            launchMultimoveAttack(
+                move=move,
+                enemyPokemon=enemyPokemon,
+                userPokemon=userPokemon
+            )
 
         case Enums.Moves.SPLASH:
             pass # It doesn't do anything
@@ -1647,10 +1839,54 @@ def pokemonMoveEffects(
         case Enums.Moves.TRI_ATTACK:
             enemyPokemon.damage(damage)
             if not enemyPokemon.hasSubstitute():
-                enemyPokemon.percentChanceStatusEffect(percent=6.67, effect=Enums.StatusEffects.BURN)
-                enemyPokemon.percentChanceStatusEffect(percent=6.67, effect=Enums.StatusEffects.PARALYSIS)
-                enemyPokemon.percentChanceStatusEffect(percent=6.67, effect=Enums.StatusEffects.FREEZE)
+                if not enemyPokemon.hasType(Enums.Types.FIRE):
+                    enemyPokemon.percentChanceStatusEffect(percent=6.67, effect=Enums.StatusEffects.BURN)
+                if not enemyPokemon.hasType(Enums.Types.ELECTRIC):
+                    enemyPokemon.percentChanceStatusEffect(percent=6.67, effect=Enums.StatusEffects.PARALYSIS)
+                if not enemyPokemon.hasType(Enums.Types.ICE):
+                    enemyPokemon.percentChanceStatusEffect(percent=6.67, effect=Enums.StatusEffects.FREEZE)
 
+        case Enums.Moves.TWINEEDLE:
+            doubleWhammy(
+                move=move,
+                enemyPokemon=enemyPokemon,
+                userPokemon=userPokemon
+            )
+
+        case Enums.Moves.VINE_WHIP:
+            enemyPokemon.damage(damage)
+
+        case Enums.Moves.VISE_GRIP:
+            enemyPokemon.damage(damage)
+
+        case Enums.Moves.WATER_GUN:
+            enemyPokemon.damage(damage)
+
+        case Enums.Moves.WATERFALL:
+            enemyPokemon.damage(damage)
+            enemyPokemon.percentChanceStatusEffect(percent=20, effect=getDefualtFlinch(enemyPokemon))
+
+        case Enums.Moves.WHIRLWIND:
+            pass # WIP
+
+        case Enums.Moves.WING_ATTACK:
+            enemyPokemon.damage(damage)
+
+        case Enums.Moves.WITHDRAW:
+            userPokemon.increaseStatStage(stat=Enums.Stats.DEFENSE)
+
+        case Enums.Moves.WRAP:
+            enemyPokemon.addStatusEffect(
+                StatusEffect(
+                    effect=Enums.StatusEffects.TRAP,
+                    duration=random.randint(4,5),
+                    pokemon=enemyPokemon
+                )
+            )
+
+            
+
+    return MoveReturnInfo()
 
 
 class FieldEffect():

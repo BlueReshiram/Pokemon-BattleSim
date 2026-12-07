@@ -47,7 +47,6 @@ class StatusEffects(Enum):
     SUBSTITUTE = "temp"
     DIG = "temp"
     FLY = "temp"
-    BOUNCE = "temp"
     SKY_DROP = "temp"
     CRIT_MULTI = "temp"
     RECHARGE = "temp"
@@ -57,6 +56,8 @@ class StatusEffects(Enum):
     SKULL_BASH_CHARGE = "temp"
     SKY_ATTACK_CHARGE = "temp"
     SOLAR_BEAM_CHARGE = "temp"
+    BIDE_CHARGE = "temp"
+    CHARGING_MOVE = "temp"
     RESTING = "temp"
 
 class FieldEffects(Enum):
