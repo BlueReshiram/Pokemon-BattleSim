@@ -1063,7 +1063,6 @@ def pokemonMoveEffects(
         move: Move,
         enemyPokemon: Pokemon,
         userPokemon: Pokemon,
-        repitition: int = 1
     ):
 
 
@@ -1113,9 +1112,6 @@ def pokemonMoveEffects(
 
             #To give more info on what happened with the move
             return MoveReturnInfo(missed=True)
-
-    if repitition > 1:
-        pass #Code to run if it's a multi hit attack
 
     match move.getMove():
         case Enums.Moves.ABSORB:
@@ -2176,6 +2172,3 @@ def setup():
 #Main function
 def main():
     setup()
-
-
-    
