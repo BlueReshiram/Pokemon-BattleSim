@@ -71,6 +71,12 @@ class FieldEffects(Enum):
     MIST = "temp"
     REFLECT = "temp"
 
+class MoveFailureReasons(Enum):
+    FLINCH = "flinch"
+    RECHARGE = "recharge"
+    SLEEPING = "sleeping"
+    MOVE_CHARGE = "move charge"
+    ATTACK_RAGE = "attack rage"
 
 class PokemonList(Enum):
     BULBASAUR = 1
