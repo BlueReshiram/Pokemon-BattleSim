@@ -18,6 +18,8 @@ def defineGlobalVars():
     objectDirectory = os.path.join(projectDir, "objects/")
     tempFileDir = os.path.join(objectDirectory, tempFileName)
 
+    print(tempFileDir)
+
     instructions = {
         "goto" : "a",
         "penup" : "b",
@@ -28,11 +30,12 @@ def defineGlobalVars():
 
     Constants = {
         "normalizeDrawingOrigin" : [0,0],
-        "normalizeDrawingDist" : 50,
+        "normalizeDrawingDist" : 200,
         "textBufferSpace" : 5,
         "charSizeMulti" : 1.5,
         "defualtTextAlignment" : "left",
-        "defualtLetterSize" : 1
+        "defualtLetterSize" : 1,
+        "bigMoveDistance" : 10
     }
 
 
@@ -119,37 +122,59 @@ def penDown():
     createAndAddInstruction("pendown", "true")
     isPenUp = False
 
+def getNewTurtle():
+    newTurtle = turtle.Turtle()
+    newTurtle.penup()
+    newTurtle.color("black")
+    newTurtle.goto(0,0)
+    return newTurtle
 
 #Draw using instruction in list format
-def drawWithInstructions(instructions):
+def drawWithInstructions(instructions, t: turtle.Turtle=None, clearTurtle: bool=False):
+    tDraw = t
+
+    if t==None:
+        tDraw = turtle
+
+    if clearTurtle:
+        tDraw.clear()
+
     for fullInstruction in instructions:
         instruction = fullInstruction[0] #Instruction is something like "goto"
         command = fullInstruction[1] #Command is something like (1,2) or True, the value
-
         match instruction:
             case "goto":
                 coords = command.split(",")
-                turtle.goto(float(coords[0]), float(coords[1]))
+                tDraw.goto(float(coords[0]), float(coords[1]))
             case "penup":
-                if command=="true":
-                    turtle.penup()
-                elif command=="false":
-                    turtle.pendown()
+                if command.lower()=="true":
+                    tDraw.penup()
+                elif command.lower()=="false":
+                    tDraw.pendown()
             case "pendown":
-                if command=="true":
-                    turtle.pendown()
-                elif command=="false":
-                    turtle.penup()                
+                if command.lower()=="true":
+                    tDraw.pendown()
+                elif command.lower()=="false":
+                    tDraw.penup()                
             case "pensize":
                 pass
             case "pencolor":
                 pass
 
-    #turtle.update()
+    turtle.update()
 
 #Draws object using a file instead of instruction list
-def drawObject(offset: list=None, file: str=None):
+def drawObject(offset: list=None, file: str=None, clearTurtle: bool=False, t: turtle.Turtle=None):
     global instructions
+
+    tDraw = t
+
+    if t==None:
+        tDraw = turtle
+
+
+    if clearTurtle:
+        tDraw.clear()
 
     if file != None:
         fileDir = file
@@ -167,22 +192,23 @@ def drawObject(offset: list=None, file: str=None):
         for line in f:
             proccesedLine = line.strip("\n")
             instruction = getKeyFromVal(instructions, proccesedLine[0])
+            print(instruction)
             proccesedLine = proccesedLine[1:]
 
             match instruction:
                 case "goto":
                     coords = proccesedLine.split(",")
-                    turtle.goto(float(coords[0]) + offsetX, float(coords[1]) + offsetY)
+                    tDraw.goto(float(coords[0]) + offsetX, float(coords[1]) + offsetY)
                 case "penup":
-                    if proccesedLine=="true":
-                        turtle.penup()
-                    elif proccesedLine=="false":
-                        turtle.pendown()
+                    if proccesedLine.lower()=="true":
+                        tDraw.penup()
+                    elif proccesedLine.lower()=="false":
+                        tDraw.pendown()
                 case "pendown":
-                    if proccesedLine=="true":
-                        turtle.pendown()
-                    elif proccesedLine=="false":
-                        turtle.penup()                
+                    if proccesedLine.lower()=="true":
+                        tDraw.pendown()
+                    elif proccesedLine.lower()=="false":
+                        tDraw.penup()                
                 case "pensize":
                     pass
                 case "pencolor":
@@ -310,7 +336,7 @@ def updateVerticiesInFile(verticies: list, fileDir: str=None):
 
     writeInstructionsToFile(
         writeInstructions,
-        fileDir
+        fileDirectory
     )
 
 #Writes an instruction list to a file
@@ -381,6 +407,17 @@ def getInstructionsFromFile(fileDir: str):
                 getKeyFromVal(dict=instructions, val=proccesedLine[0]),
                 proccesedLine[1:]
             ])
+
+    return cleanUpInstructions(fileInstructions)
+
+def getInstructionsFromFileList(fileList: list):
+    fileInstructions = []
+    for line in fileList:
+        proccesedLine = line.strip("\n")
+        fileInstructions.append([
+            getKeyFromVal(dict=instructions, val=proccesedLine[0]),
+            proccesedLine[1:]
+        ])
 
     return cleanUpInstructions(fileInstructions)
 
@@ -510,8 +547,10 @@ def generateTextInstructions(
 
     totalXDist = letterWidthTotal+(len(letters)-1)*bufferSpace
     
-    if alignment=="center":
+    if alignment.lower().strip(" ")=="center":
         startingX = xCenter - totalXDist/2 + bufferSpace/2
+    elif alignment.lower().strip(" ")=="right":
+        startingX = xCenter - totalXDist
     else:
         startingX = xCenter
 
@@ -542,6 +581,9 @@ def generateTextInstructions(
 
     return textDrawInstructions
 
+def addPositions(pos1: list[float], pos2: list[float]):
+    return [pos1[0]+pos2[0], pos1[1]+pos2[1]]
+
 #Normalize a drawing (will mostly be used in object creation)
 def normalizeDrawingFromFile(
         o: list=None, #Origin
@@ -564,6 +606,120 @@ def normalizeDrawingFromFile(
 
     normalizedVerticies = normalizeVerticies(getVerticiesFromFile(file), origin, targetDist)
     updateVerticiesInFile(normalizedVerticies)
+
+def normalizeDrawingButtonBinding():
+    normalizeDrawingFromFile()
+    drawObject(clearTurtle=True)
+
+def dilateTempFile(scale: float):
+    originalDrawingInsructions = getInstructionsFromFile(tempFileDir)
+    resizedDrawingInstructions = resizeDrawingFromInstructions(
+        instructions=originalDrawingInsructions,
+        dilationScale=scale,
+        origin=[0,0]
+        )
+    
+    writeInstructionsToFile(
+        instructions=resizedDrawingInstructions,
+        doClearFile=True,
+        fileDir=tempFileDir
+        )
+
+    drawObject(clearTurtle=True)
+
+def generateFillRectInstructions(
+        leftBottemCorner: list[float], 
+        topRightCorner: list[float], 
+        density: float, 
+        hasEdges: bool=True,
+        returnInstructions: bool=True
+    ):
+
+    rectInsructions = []
+
+    d = density
+    if density > 1.0:
+        d = 1
+    if density <= 0.0:
+        d = 0.0
+
+    rectInsructions.append(createInstruction(instruction="penup", val=True))
+
+    rectInsructions.append(
+        createInstruction(
+            instruction="goto", 
+            val=arrToFormatedCoords(leftBottemCorner)
+    ))
+
+    if hasEdges:
+        rectInsructions.append(createInstruction(instruction="pendown", val=True))
+        rectInsructions.append(createInstruction(instruction="goto", val=formatedCoords(
+            leftBottemCorner[0],
+            topRightCorner[1]
+        )))
+
+        rectInsructions.append(createInstruction(
+            instruction="goto", 
+            val=arrToFormatedCoords(topRightCorner)
+        ))
+
+        rectInsructions.append(createInstruction(instruction="goto", val=formatedCoords(
+            topRightCorner[0],
+            leftBottemCorner[1]
+        )))
+
+        rectInsructions.append(
+            createInstruction(
+                instruction="goto", 
+                val=arrToFormatedCoords(leftBottemCorner)
+        ))
+
+        rectInsructions.append(createInstruction(instruction="penup", val=True))
+
+    if d==0.0:
+        if returnInstructions:
+            return getInstructionsFromFileList(rectInsructions)
+        else:
+            return rectInsructions
+
+    #Verticle Lines
+    for i in range(round((topRightCorner[0] - leftBottemCorner[0]) * d)):
+        pos = [leftBottemCorner[0] + (i/(d)), leftBottemCorner[1]]
+        rectInsructions.append(createInstruction(instruction="goto", val=arrToFormatedCoords(pos)))
+        rectInsructions.append(createInstruction(instruction="pendown", val=True))
+        rectInsructions.append(createInstruction(instruction="goto", val=formatedCoords(
+            pos[0],
+            topRightCorner[1]
+        )))
+        rectInsructions.append(createInstruction(instruction="penup", val=True))
+
+    #Horizontal Lines
+    for i in range(round((topRightCorner[1] - leftBottemCorner[1]) * d)):
+        pos = [leftBottemCorner[0], leftBottemCorner[1] + (i/(d))]
+        rectInsructions.append(createInstruction(instruction="goto", val=arrToFormatedCoords(pos)))
+        rectInsructions.append(createInstruction(instruction="pendown", val=True))
+        rectInsructions.append(createInstruction(instruction="goto", val=formatedCoords(
+            topRightCorner[0],
+            pos[1]
+        )))
+        rectInsructions.append(createInstruction(instruction="penup", val=True))
+
+    if returnInstructions:
+        return getInstructionsFromFileList(rectInsructions)
+    
+    else:
+        return rectInsructions
+
+    
+            
+def arrToFormatedCoords(ls: list[float]):
+    return formatedCoords(ls[0], ls[1])
+
+def increaseTempFileSize():
+    dilateTempFile(1.1)
+
+def decreaseTempFileSize():
+    dilateTempFile(0.9)
 
 #Normalize a drawinging's instructions
 def normalizeDrawingFromInstructions(
@@ -591,6 +747,44 @@ def normalizeDrawingFromInstructions(
 
     return updatedInstructions
 
+def refreshObject():
+    drawObject(clearTurtle=True)
+
+def moveTempFile(direction: list[int], magnitude: float=1):
+    offsetedInstructions = offsetDrawingInstructions(
+        instructions=getInstructionsFromFile(tempFileDir),
+        offset=[direction[0] * magnitude, direction[1] * magnitude] 
+    )
+
+    writeInstructionsToFile(instructions=offsetedInstructions, fileDir=tempFileDir)
+
+    drawObject(clearTurtle=True)
+
+
+def moveTempFileLeftButtonBinding():
+    moveTempFile([-1, 0])
+
+def moveTempFileRightButtonBinding():
+    moveTempFile([1, 0])
+
+def moveTempFileUpButtonBinding():
+    moveTempFile([0, 1])
+
+def moveTempFileDownButtonBinding():
+    moveTempFile([0, -1])
+
+def bigMoveTempFileLeftButtonBinding():
+    moveTempFile([-1, 0], Constants.get("bigMoveDistance"))
+
+def bigMoveTempFileRightButtonBinding():
+    moveTempFile([1, 0], Constants.get("bigMoveDistance"))
+
+def bigMoveTempFileUpButtonBinding():
+    moveTempFile([0, 1], Constants.get("bigMoveDistance"))
+
+def bigMoveTempFileDownButtonBinding():
+    moveTempFile([0, -1], Constants.get("bigMoveDistance"))
+    
 
 #Main setup method
 def setup(
@@ -615,9 +809,20 @@ def setup(
         screen.onclick(screenClick)
         screen.onkey(penUp, "q")
         screen.onkey(penDown, "e")
-        screen.onkey(drawObject, "k")
-        screen.onkey(saveFileKeyBinding, "s")
-        screen.onkey(normalizeDrawingFromFile, "r")
+        screen.onkey(refreshObject, "k")
+        screen.onkey(saveFileKeyBinding, "f")
+        screen.onkey(normalizeDrawingButtonBinding, "r")
+        screen.onkey(increaseTempFileSize, "c")
+        screen.onkey(decreaseTempFileSize, "z")
+        screen.onkey(moveTempFileRightButtonBinding, "d")
+        screen.onkey(moveTempFileLeftButtonBinding, "a")
+        screen.onkey(moveTempFileUpButtonBinding, "w")
+        screen.onkey(moveTempFileDownButtonBinding, "s")
+        screen.onkey(bigMoveTempFileUpButtonBinding , "y")
+        screen.onkey(bigMoveTempFileLeftButtonBinding , "g")
+        screen.onkey(bigMoveTempFileDownButtonBinding , "h")
+        screen.onkey(bigMoveTempFileRightButtonBinding , "j")
+
 
 
 
@@ -630,6 +835,18 @@ def setup(
 
     turtle.listen()
 
+def createRectCoords(bottemLeftCoords: list[float], width: float, height: float):
+    return [bottemLeftCoords, addPositions(bottemLeftCoords, [width, height])]
+
+def combineDrawInstructions(instruction1: list, instruction2: list):
+    fullList = []
+    for item in instruction1:
+        fullList.append(item)
+
+    for item in instruction2:
+        fullList.append(item)
+
+    return fullList
 
 def testingSetup():
     message("Program Starting")
@@ -637,9 +854,26 @@ def testingSetup():
     turtle.showturtle()
 
     testTurtle = turtle.Turtle()
+    testTurtle.clear()
+    testTurtle.penup()
+    testTurtle.goto(0,0)
+    testTurtle.color("blue")
+    distance = Constants.get("normalizeDrawingDist")
+    testTurtle.goto(distance, 0)
+    testTurtle.pendown()
+    circleRefinementMulti = 3
+    for i in range(round(100 * circleRefinementMulti)):
+        percent = i/(100 * circleRefinementMulti)
+        angle = 2 * math.pi * percent
+        testTurtle.goto(distance * math.cos(angle), distance * math.sin(angle))
+
+    testTurtle.penup()
+    testTurtle.goto(0,0)
     testTurtle.shape("circle")
     testTurtle.shapesize(0.25)
 
+
+""""
     #Test using draw text
     drawText(
         text="testing text", 
@@ -660,7 +894,7 @@ def testingSetup():
         a="left",
         s=0.5
     )
-    
+"""
 
 def start():
     pass
@@ -678,3 +912,4 @@ def main():
     while True:
         turtle.listen()
         turtle.update()
+
