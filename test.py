@@ -1,23 +1,24 @@
-import random
+import os
 
-basePower = 15
 
-randNum = random.randint(1,8)
+projectDir = "/Users/main/Desktop/Pokemon-BattleSim/"
+pokemonDir = projectDir + "gameObjects/pokemon/"
 
-hits = 0
-if randNum == 1:
-    hits = 1
-elif randNum == 2:
-    hits = 2
-elif randNum <= 5:
-    hits = 3
-else:
-    hits = 4
-powers = []
+pokemonFiles = os.listdir(pokemonDir)
 
-for i in range(hits+1):
-    powers.append(basePower*(i+1))
+for fileName in pokemonFiles:
+    if "ds" in fileName.lower():
+        continue
 
-powers.pop(0)
+    fullName = pokemonDir + fileName
 
-print(powers)
+    frontFileDir = fullName + "/front.txt"
+    backFileDir = fullName + "/back.txt"
+
+    print(frontFileDir)
+    print(backFileDir)
+
+    with open(frontFileDir, "w"):
+        pass
+    with open(backFileDir, "w"):
+        pass
