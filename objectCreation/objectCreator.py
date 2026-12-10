@@ -2,7 +2,7 @@ import turtle, os, sys, math
 
 def defineGlobalVars():
     global screen, active, objectDirectory, tempFileName, isPenUp, posX, posY, instructions, canvas, mouseDown
-    global mouseX, mouseY, projectDir, savedFilesLocalDir, tempFileDir, Constants
+    global mouseX, mouseY, projectDir, savedFilesLocalDir, tempFileDir, Constants, turtlePenSize
     screen = turtle.Screen()
     canvas = screen.getcanvas()
     active = True
@@ -12,6 +12,7 @@ def defineGlobalVars():
     mouseY = 0
     posX = 0
     posY = 0
+    turtlePenSize = 1
     projectDir = "/Users/main/Desktop/Pokemon-BattleSim/"
     tempFileName = "currentDrawing.txt"
     savedFilesLocalDir = os.path.join(projectDir, "objects/savedFiles/")
@@ -34,6 +35,7 @@ def defineGlobalVars():
         "textBufferSpace" : 5,
         "charSizeMulti" : 1.5,
         "defualtTextAlignment" : "left",
+        "defualtTopTextAligment" : "top",
         "defualtLetterSize" : 1,
         "bigMoveDistance" : 10
     }
@@ -124,6 +126,7 @@ def penDown():
 
 def getNewTurtle():
     newTurtle = turtle.Turtle()
+    newTurtle.hideturtle()
     newTurtle.penup()
     newTurtle.color("black")
     newTurtle.goto(0,0)
@@ -135,6 +138,9 @@ def drawWithInstructions(instructions, t: turtle.Turtle=None, clearTurtle: bool=
 
     if t==None:
         tDraw = turtle
+
+    tDraw.penup()
+    tDraw.pensize(1)
 
     if clearTurtle:
         tDraw.clear()
@@ -157,7 +163,7 @@ def drawWithInstructions(instructions, t: turtle.Turtle=None, clearTurtle: bool=
                 elif command.lower()=="false":
                     tDraw.penup()                
             case "pensize":
-                pass
+                tDraw.pensize(int(command))
             case "pencolor":
                 pass
 
@@ -172,6 +178,8 @@ def drawObject(offset: list=None, file: str=None, clearTurtle: bool=False, t: tu
     if t==None:
         tDraw = turtle
 
+    tDraw.penup()
+    tDraw.pensize(1)
 
     if clearTurtle:
         tDraw.clear()
@@ -210,7 +218,7 @@ def drawObject(offset: list=None, file: str=None, clearTurtle: bool=False, t: tu
                     elif proccesedLine.lower()=="false":
                         tDraw.penup()                
                 case "pensize":
-                    pass
+                    tDraw.pensize(int(proccesedLine))
                 case "pencolor":
                     pass
 
@@ -380,7 +388,18 @@ def getVerticiesWidth(verticies: list):
         if vertex[0] > rightMostVertex:
             rightMostVertex = vertex[0]
 
-    return rightMostVertex-leftMostVertex
+    return abs(rightMostVertex-leftMostVertex)
+
+def getVerticiesHeight(verticies: list):
+    topMostVertex = -math.inf
+    bottemMostVertex = math.inf
+    for vertex in verticies:
+        if vertex[1] > topMostVertex:
+            topMostVertex = vertex[1]
+        if vertex[1] < bottemMostVertex:
+            bottemMostVertex = vertex[1]
+
+    return abs(topMostVertex-bottemMostVertex)
 
 #Gets the width of a drawing from a file
 def getDrawingWidthFromFile(fileDir: str):
@@ -389,6 +408,12 @@ def getDrawingWidthFromFile(fileDir: str):
 #Gets the width of a drawing from instructions
 def getDrawingWidthFromInstructions(instructions: list):
     return getVerticiesWidth(getVerticiesFromInstructions(instructions))
+
+def getDrawingHeightFromInstructions(instructions: list):
+    return getVerticiesHeight(getVerticiesFromInstructions(instructions))
+
+def getDrawingHeightFromFile(fileDir: str):
+    return getVerticiesHeight(getVerticiesFromFile(fileDir))
 
 #Gets file path of a letter file: a, b, c, ect
 def getCharecterFileDir(char: str):
@@ -506,7 +531,9 @@ def generateTextInstructions(
         text: str, # Text
         buff: float=None, #Buffer between letters
         s: float=None, #Size
-        a:str =None #Alignment
+        a:str =None, #Alignment
+        aTop: str=None, # Top Aligment
+        thickness: int=1
     ):
     textDrawInstructions = []
     letters = list(text)
@@ -516,6 +543,10 @@ def generateTextInstructions(
         alignment = Constants.get("defualtTextAlignment")
     else:
         alignment = a
+    if aTop==None:
+        topAligment = Constants.get("defualtTopTextAligment")
+    else:
+        topAligment = aTop
     if s != None:
         size = s
     else:
@@ -578,6 +609,18 @@ def generateTextInstructions(
 
         #Spacing so letters don't overlap
         startingX += letterWidth/2 + bufferSpace
+
+    if topAligment == "top":
+        textDrawInstructions = offsetDrawingInstructions(
+            instructions=textDrawInstructions, 
+            offset=[0,(-getDrawingHeightFromInstructions(textDrawInstructions))/2])
+    elif topAligment == "bottom":
+        textDrawInstructions = offsetDrawingInstructions(
+            instructions=textDrawInstructions, 
+            offset=[0,(getDrawingHeightFromInstructions(textDrawInstructions))/2])
+
+    textDrawInstructions.insert(0, ["pensize", str(thickness)])
+    textDrawInstructions.insert(0, ["penup", "true"])
 
     return textDrawInstructions
 
@@ -760,6 +803,17 @@ def moveTempFile(direction: list[int], magnitude: float=1):
 
     drawObject(clearTurtle=True)
 
+def removeLatestInstructionFromFile(fDir: str=None):
+    if fDir==None:
+        dir = tempFileDir
+    else:
+        dir = fDir
+    fileInstructions = getInstructionsFromFile(dir)
+    if len(fileInstructions) == 0:
+        return False
+    fileInstructions.pop()
+    writeInstructionsToFile(fileDir=dir, doClearFile=True, instructions=fileInstructions)
+    return True
 
 def moveTempFileLeftButtonBinding():
     moveTempFile([-1, 0])
@@ -784,11 +838,28 @@ def bigMoveTempFileUpButtonBinding():
 
 def bigMoveTempFileDownButtonBinding():
     moveTempFile([0, -1], Constants.get("bigMoveDistance"))
-    
+
+def undoButtonBinding():
+    removeLatestInstructionFromFile()
+    drawObject(clearTurtle=True)
+
+def increasePensize():
+    global turtlePenSize
+    turtlePenSize += 1
+    createAndAddInstruction(instruction="pensize", val=turtlePenSize)
+    turtle.pensize(turtlePenSize)
+def decreasePenSize():
+    global turtlePenSize
+    if turtlePenSize > 1:
+        turtlePenSize -= 1
+        createAndAddInstruction(instruction="pensize", val=turtlePenSize)
+    turtle.pensize(turtlePenSize)
+
+
 
 #Main setup method
 def setup(
-        screenSize: list = [400,200],
+        screenSize: list = [1200,900],
         doClearTempFile: bool=True, #Should it clear the temp file
         doTestingSetup: bool=False, #Should run testing operations
         doBindDrawings: bool=False #Should the functions be binded
@@ -802,7 +873,10 @@ def setup(
     turtle.clear()
     turtle.hideturtle()
     screen.tracer(0)
-    screen.screensize(screenSize[0], screenSize[1])
+    screen.setup(screenSize[0], screenSize[1])
+
+    root = screen.getcanvas().winfo_toplevel()
+    root.resizable(False, False)
 
     #Bindings
     if doBindDrawings:
@@ -822,6 +896,9 @@ def setup(
         screen.onkey(bigMoveTempFileLeftButtonBinding , "g")
         screen.onkey(bigMoveTempFileDownButtonBinding , "h")
         screen.onkey(bigMoveTempFileRightButtonBinding , "j")
+        screen.onkey(undoButtonBinding, "x")
+        screen.onkey(increasePensize, "u")
+        screen.onkey(decreasePenSize, "i")
 
 
 
@@ -873,7 +950,7 @@ def testingSetup():
     testTurtle.shapesize(0.25)
 
 
-""""
+"""
     #Test using draw text
     drawText(
         text="testing text", 
@@ -913,3 +990,5 @@ def main():
         turtle.listen()
         turtle.update()
 
+if __name__ == "__main__":
+    main()

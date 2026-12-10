@@ -1,6 +1,53 @@
 from objectCreation import objectCreator
 
+#CONSTANTS
 spriteIDS = 0
+#Button Mappings
+mainOptionsButtonMap = [
+    ["fight", "pokemon"],
+    ["item", "move"]
+]
+
+class ButtonMap():
+    def __init__(
+            self,
+            map: list[list]
+        ):
+        self.map = map
+        self.currentPosition = [0,0]
+
+        if len(map) != 0:
+            self.rows = len(map)
+            self.cols = len(map[0])
+        else:
+            self.rows = 0
+            self.cols = 0
+
+    def moveLeft(self):
+        if self.currentPosition[0] <= 0:
+            return False
+        self.currentPosition = [self.currentPosition[0] - 1, self.currentPosition[1]]
+
+    def moveRight(self):
+        if self.currentPosition[0] >= self.cols:
+            return False
+        self.currentPosition = [self.currentPosition[0] + 1, self.currentPosition[1]]
+
+    def moveUp(self):
+        if self.currentPosition[1] >= self.rows:
+            return False
+        self.currentPosition = [self.currentPosition[0], self.currentPosition[1] + 1]
+
+    def moveDown(self):
+        if self.currentPosition[1] <= 0:
+            return False
+        self.currentPosition = [self.currentPosition[0], self.currentPosition[1] - 1]
+
+    def getPosition(self):
+        return self.currentPosition
+
+    def setPosition(self, position: list[int]):
+        self.currentPosition = position
 
 class Sprite():
     def __init__(self, name: str, drawInstructions: list, pos: list = None, refresh=False, drawSpriteOnLoad=False):
@@ -21,13 +68,10 @@ class Sprite():
 
     #Moves the sprite to a location
     def moveTo(self, position: list):
-        offsetX = position[0] - self.posX
-        offsetY = position[1] - self.posY
+        self.posX = position[0]
+        self.posY = position[1]
 
-        self.drawInstructions = objectCreator.offsetDrawingInstructions(
-            instructions=self.drawInstructions,
-            offset=[offsetX,offsetY]
-        )
+        self.drawSprite()
 
     #Sets the canvas a sprite is on
     def setCanvas(self, canvas: Canvas):
@@ -52,13 +96,156 @@ class Sprite():
             
     def drawSprite(self):
         objectCreator.drawWithInstructions(
-            instructions=self.drawInstructions, 
+            instructions=objectCreator.offsetDrawingInstructions(
+                instructions=self.drawInstructions,
+                offset=[self.posX, self.posY]
+            ), 
             t=self.turtle, 
             clearTurtle=True
         )
 
     def setDrawInstructions(self, drawInstructions: list):
         self.drawInstructions = drawInstructions
+
+class Button():
+    def __init__(
+            self,
+            position: list[float],
+            text: str,
+            size: float=1,
+            startSelected: bool=False
+        ):
+
+        self.size = size
+
+        self.textOffset = [50,20]
+
+        self.position = position
+        self.text = text
+        self.selected = startSelected
+
+        self.pointerDrawInstructions = objectCreator.getInstructionsFromFile(projectDirectory + "gameObjects/gui/pointer/pointer.txt")
+        self.pointerDrawInstructions = objectCreator.resizeDrawingFromInstructions(
+            origin=[-10,200], 
+            dilationScale=size, 
+            instructions=self.pointerDrawInstructions
+        )
+        self.textDrawInstructions = self.generateTextInstructions()
+
+        self.buttonSprite = Sprite(
+            name="buttonSprite",
+            drawInstructions=self.textDrawInstructions,
+            pos=position,
+            refresh=False,
+            drawSpriteOnLoad=False
+        )
+
+        self.update()
+
+    def generateTextInstructions(self):
+        return objectCreator.generateTextInstructions(
+            position=self.textOffset,
+            text=self.text,
+            s=self.size/2,
+            a="left",
+            aTop="center",
+            thickness=2
+        )
+
+    def setText(self, text: str, andUpdate: bool=True):
+        self.text = text
+        if andUpdate:
+            self.update()
+
+    def update(self):
+        self.textDrawInstructions = self.generateTextInstructions()
+        if self.isSelected():
+            fullDrawInstructions = objectCreator.combineDrawInstructions(
+                self.generateTextInstructions(),
+                self.pointerDrawInstructions
+            )
+        else:
+            fullDrawInstructions = self.textDrawInstructions
+
+        self.buttonSprite.setDrawInstructions(fullDrawInstructions)
+        self.buttonSprite.drawSprite()
+
+
+    def isSelected(self):
+        return self.selected
+    def isUnselected(self):
+        return not self.selected
+
+    def select(self):
+        self.selected = True
+    def unselect(self):
+        self.selected = False
+
+class LoggerBox():
+    def __init__(
+        self,
+        startingText: str=""
+    ):
+        
+        self.currentText = startingText
+
+        outlineSpriteDrawInstructions = objectCreator.getInstructionsFromFile(
+            fileDir=projectDirectory + "gameObjects/gui/textBox/textBoxOutline.txt")
+        self.outlineSprite = Sprite(
+            name="loggerBox",
+            drawInstructions=outlineSpriteDrawInstructions,
+            pos=[0,0],
+            refresh=False,
+            drawSpriteOnLoad=False
+        )
+
+
+        self.textOffset = [-570,-180]
+
+        self.textSprite = Sprite(
+            name="textSprite",
+            pos=self.textOffset,
+            refresh=False,
+            drawSpriteOnLoad=False,
+            drawInstructions=self.generateTextInstructions(self.currentText)
+        )
+
+        self.outlineSprite.drawSprite()
+        self.textSprite.drawSprite()
+
+    def update(self):
+        self.textSprite.setDrawInstructions(self.generateTextInstructions(self.currentText))
+        self.textSprite.drawSprite()
+
+    def generateTextInstructions(self, text: str):
+        if text=="":
+            return []
+        textList = text.split("\n")
+        textSize = 0.5
+        allLineTextInstructions = []
+        yOffset = 0
+        lineBuffer = 10
+        for textPiece in textList:
+            textInstructions = objectCreator.generateTextInstructions(
+                position=self.textOffset,
+                text=textPiece,
+                s=textSize,
+                a="left"
+            )
+            textInstructions = objectCreator.offsetDrawingInstructions(instructions=textInstructions, offset=[0,yOffset])
+            objectCreator.combineDrawInstructions(allLineTextInstructions, textInstructions)
+            yOffset -= objectCreator.getDrawingHeightFromInstructions(textInstructions) - lineBuffer
+        
+        return allLineTextInstructions
+
+    def setText(self, text: str="", updateAfter: bool=True):
+        self.currentText = text
+        if updateAfter:
+            self.update()
+    def clearText(self, updateAfter: bool=True):
+        self.currentText = ""
+        if updateAfter:
+            self.update()
 
 class ProgressBar():
     BAR_WIDTH = 200
@@ -124,7 +311,6 @@ class ProgressBar():
 
         self.barSprite.setCanvas(currentCanvas)
         currentCanvas.addSprite(self.barSprite)
-
 
 
     def generateMainFillRectInstructions(self, percent: float):
@@ -196,7 +382,7 @@ class Canvas():
         for sprite in self.getSprites():
             sprite.nextFrame()
 
-
+# For testing purposes
 def createTextSprite(
         text: str, 
         position: list=None, 
@@ -217,11 +403,24 @@ def createTextSprite(
     ) 
 
 def setup():
-    global currentCanvas, userHealthBar
+    global currentCanvas, userHealthBar, projectDirectory, button1, loggerBox
+
+    projectDirectory = objectCreator.projectDir
 
     currentCanvas = Canvas()
 
     userHealthBar = ProgressBar(maxVal=100, prefix="HP ")
+
+    loggerBox = LoggerBox("test text")
+
+    fightButton = Button(position=[15,-230], text="Fight", startSelected=True, size=0.9)
+
+    pokemonButton = Button(position=[275,-230], text="Pokemon", startSelected=True, size=0.9)
+
+    itemButton = Button(position=[15,-375], text="Item", startSelected=True, size=0.9)
+
+    runButton = Button(position=[275,-375], text="Run", startSelected=True, size=0.9)
+
 
 
 
@@ -231,3 +430,4 @@ def update():
     userHealthBar.setPercent(0.5)
 
     userHealthBar.update()
+

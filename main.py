@@ -3,15 +3,10 @@ from gameObjects import ui
 from objectCreation import objectCreator
 
 #CONSTANTS:
-spriteMainFilePath = "/Users/main/Desktop/Pokemon-BattleSim/gameObjects"
-instructions = {
-    "goto" : "a",
-    "penup" : "b",
-    "pendown" : "c",
-    "pensize" : "d",
-    "pencolor" : "e"
-}
-keyBinds = {
+SCREEN_SIZE = [1200,900]
+SPRITE_MAIN_FILE_PATH = "/Users/main/Desktop/Pokemon-BattleSim/gameObjects"
+
+KEY_BINDS = {
     "right" : ["d", "Right"],
     "left" : ["a", "Left"],
     "up" : ["w", "Up"],
@@ -45,29 +40,29 @@ def closeProgramButtonBinding():
 
 #Setting the button bindings for the game
 def setButtonBindings(screen: turtle._Screen):
-    for key in keyBinds.get("up"):
+    for key in KEY_BINDS.get("up"):
         screen.onkey(upButtonBinding, key)
-    for key in keyBinds.get("down"):
+    for key in KEY_BINDS.get("down"):
         screen.onkey(downButtonBinding, key)
-    for key in keyBinds.get("right"):
+    for key in KEY_BINDS.get("right"):
         screen.onkey(rightButtonBinding, key)
-    for key in keyBinds.get("left"):
+    for key in KEY_BINDS.get("left"):
         screen.onkey(leftButtonBinding, key)
-    for key in keyBinds.get("a"):
+    for key in KEY_BINDS.get("a"):
         screen.onkey(aButtonBinding, key)
-    for key in keyBinds.get("b"):
+    for key in KEY_BINDS.get("b"):
         screen.onkey(bButtonBinding, key)
-    for key in keyBinds.get("escape"):
+    for key in KEY_BINDS.get("escape"):
         screen.onkey(closeProgramButtonBinding, key)
 
 #Setting everything up
 def setup():
-    objectCreator.setup()
+    objectCreator.setup(screenSize=SCREEN_SIZE)
 
     setButtonBindings(objectCreator.screen)
 
     spriteFiles = {
-        "background" : os.path.join(spriteMainFilePath, "background.txt"),
+        "background" : os.path.join(SPRITE_MAIN_FILE_PATH, "background.txt"),
 
     }
 
