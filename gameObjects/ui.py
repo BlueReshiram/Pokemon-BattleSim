@@ -5,7 +5,7 @@ spriteIDS = 0
 #Button Mappings
 mainOptionsButtonMap = [
     ["fight", "pokemon"],
-    ["item", "move"]
+    ["item", "run"]
 ]
 
 class ButtonMap():
@@ -14,14 +14,16 @@ class ButtonMap():
             map: list[list]
         ):
         self.map = map
-        self.currentPosition = [0,0]
+
 
         if len(map) != 0:
             self.rows = len(map)
             self.cols = len(map[0])
+            self.currentPosition = [0,0]
         else:
             self.rows = 0
             self.cols = 0
+            self.currentPosition = None
 
     def moveLeft(self):
         if self.currentPosition[0] <= 0:
@@ -29,17 +31,17 @@ class ButtonMap():
         self.currentPosition = [self.currentPosition[0] - 1, self.currentPosition[1]]
 
     def moveRight(self):
-        if self.currentPosition[0] >= self.cols:
+        if self.currentPosition[0] >= self.cols - 1:
             return False
         self.currentPosition = [self.currentPosition[0] + 1, self.currentPosition[1]]
 
     def moveUp(self):
-        if self.currentPosition[1] >= self.rows:
+        if self.currentPosition[1] >= 0:
             return False
         self.currentPosition = [self.currentPosition[0], self.currentPosition[1] + 1]
 
     def moveDown(self):
-        if self.currentPosition[1] <= 0:
+        if self.currentPosition[1] <= -self.rows + 1:
             return False
         self.currentPosition = [self.currentPosition[0], self.currentPosition[1] - 1]
 
@@ -48,6 +50,35 @@ class ButtonMap():
 
     def setPosition(self, position: list[int]):
         self.currentPosition = position
+
+    def getButtonMap(self):
+        return self.map
+
+    def resetCurrentPos(self):
+        if self.rows != 0:
+            if self.cols != 0:
+                self.currentPosition = [0,0]
+                return True
+        self.currentPosition = None
+        return False
+
+    def convertCoordsToMap(self, coords: list[int]):
+        col = coords[0]
+        row = coords[1]
+
+        try:
+            val = self.getButtonMap()[row][col]
+        except:
+            return None
+        else:
+            return [row, col]
+
+    def getCurrentButton(self):
+        mapPos = self.convertCoordsToMap(self.currentPosition)
+        if mapPos != None:
+            return self.getButtonMap()[mapPos[0]][mapPos[1]]
+        else:
+            return None
 
 class Sprite():
     def __init__(self, name: str, drawInstructions: list, pos: list = None, refresh=False, drawSpriteOnLoad=False):
@@ -143,13 +174,17 @@ class Button():
         self.update()
 
     def generateTextInstructions(self):
+        if self.isSelected():
+            t = 3
+        else:
+            t = 2
         return objectCreator.generateTextInstructions(
             position=self.textOffset,
             text=self.text,
             s=self.size/2,
             a="left",
             aTop="center",
-            thickness=2
+            thickness=t
         )
 
     def setText(self, text: str, andUpdate: bool=True):
@@ -220,22 +255,23 @@ class LoggerBox():
     def generateTextInstructions(self, text: str):
         if text=="":
             return []
-        textList = text.split("\n")
-        textSize = 0.5
+        textList = spliceTextToNewLines(text=text, maxCharLength=16).split("\n")
+        textSize = 0.4
         allLineTextInstructions = []
         yOffset = 0
         lineBuffer = 10
         for textPiece in textList:
             textInstructions = objectCreator.generateTextInstructions(
-                position=self.textOffset,
+                position=[0,0],
                 text=textPiece,
                 s=textSize,
-                a="left"
+                a="left",
+                thickness=2
             )
             textInstructions = objectCreator.offsetDrawingInstructions(instructions=textInstructions, offset=[0,yOffset])
-            objectCreator.combineDrawInstructions(allLineTextInstructions, textInstructions)
+            allLineTextInstructions = objectCreator.combineDrawInstructions(allLineTextInstructions, textInstructions)
             yOffset -= objectCreator.getDrawingHeightFromInstructions(textInstructions) - lineBuffer
-        
+
         return allLineTextInstructions
 
     def setText(self, text: str="", updateAfter: bool=True):
@@ -402,24 +438,89 @@ def createTextSprite(
         pos=position
     ) 
 
+def moveCurrentButtonMapLeft():
+    currentButtonMap.moveLeft()
+    reloadButtonSelection()
+
+def moveCurrentButtonMapRight():
+    currentButtonMap.moveRight()
+    reloadButtonSelection()
+
+def moveCurrentButtonMapUp():
+    currentButtonMap.moveUp()
+    reloadButtonSelection()
+
+def moveCurrentButtonMapDown():
+    currentButtonMap.moveDown()
+    reloadButtonSelection()
+
+def getCurrentButtonMapValue():
+    currentButtonMap.getCurrentButton()
+
+def unselectAllButtons():
+    fightButton.unselect()
+    pokemonButton.unselect()
+    itemButton.unselect()
+    runButton.unselect()
+
+def updateAllButtons():
+    fightButton.update()
+    pokemonButton.update()
+    itemButton.update()
+    runButton.update()
+
+def reloadButtonSelection():
+    currentButton = currentButtonMap.getCurrentButton()
+    unselectAllButtons()
+    match currentButton:
+        case "fight":
+            fightButton.select()
+        case "pokemon":
+            pokemonButton.select()
+        case "item":
+            itemButton.select()
+        case "run":
+            runButton.select()
+    updateAllButtons()
+
+def spliceTextToNewLines(text: str, maxCharLength: int):
+    fullText = text.split(" ")
+    textArr = []
+    countingLength = 0
+    for index, textPiece in enumerate(fullText):
+        countingLength += len(textPiece)
+        if countingLength >= maxCharLength:
+            textArr.append("\n")
+            countingLength = len(textPiece)
+        else:
+            if index != 0:
+                textArr.append(" ")
+        textArr.append(textPiece)
+
+    return "".join(textArr)
+
+
 def setup():
-    global currentCanvas, userHealthBar, projectDirectory, button1, loggerBox
+    global currentCanvas, userHealthBar, projectDirectory, button1, loggerBox, currentButtonMap
+    global fightButton, pokemonButton, itemButton, runButton
 
     projectDirectory = objectCreator.projectDir
 
     currentCanvas = Canvas()
 
+    currentButtonMap = ButtonMap(map=mainOptionsButtonMap)
+
     userHealthBar = ProgressBar(maxVal=100, prefix="HP ")
 
-    loggerBox = LoggerBox("test text")
+    loggerBox = LoggerBox("PIKACHU Used thunderbolt some more text")
 
-    fightButton = Button(position=[15,-230], text="Fight", startSelected=True, size=0.9)
+    fightButton = Button(position=[15,-230], text="Fight", size=0.9)
 
-    pokemonButton = Button(position=[275,-230], text="Pokemon", startSelected=True, size=0.9)
+    pokemonButton = Button(position=[275,-230], text="Pokemon", size=0.9)
 
-    itemButton = Button(position=[15,-375], text="Item", startSelected=True, size=0.9)
+    itemButton = Button(position=[15,-375], text="Item", size=0.9)
 
-    runButton = Button(position=[275,-375], text="Run", startSelected=True, size=0.9)
+    runButton = Button(position=[275,-375], text="Run", size=0.9)
 
 
 
@@ -430,4 +531,6 @@ def update():
     userHealthBar.setPercent(0.5)
 
     userHealthBar.update()
+
+    loggerBox.update()
 

@@ -23,15 +23,24 @@ running = True
 
 #KEY AND MOUSE FUNCTIONS
 def rightButtonBinding():
-    pass
+    ui.moveCurrentButtonMapRight()
 def leftButtonBinding():
-    pass
+    ui.moveCurrentButtonMapLeft()
 def upButtonBinding():
-    pass
+    ui.moveCurrentButtonMapUp()
 def downButtonBinding():
-    pass
+    ui.moveCurrentButtonMapDown()
 def aButtonBinding():
-    pass
+    currentButtonVal = ui.getCurrentButtonMapValue()
+    match currentButtonVal:
+        case "fight":
+            gotoFightMenue()
+        case "pokemon":
+            gotoPokemonMenue()
+        case "item":
+            gotoItemMenue()
+        case "run":
+            returnToMainMenue()
 def bButtonBinding():
     pass
 def closeProgramButtonBinding():
@@ -54,6 +63,15 @@ def setButtonBindings(screen: turtle._Screen):
         screen.onkey(bButtonBinding, key)
     for key in KEY_BINDS.get("escape"):
         screen.onkey(closeProgramButtonBinding, key)
+
+def returnToMainMenue():
+    pass
+def gotoItemMenue():
+    pass
+def gotoPokemonMenue():
+    pass
+def gotoFightMenue():
+    pass
 
 #Setting everything up
 def setup():
