@@ -2,6 +2,41 @@ from __future__ import annotations
 from objectCreation import objectCreator
 import sys
 
+
+
+
+class CurrentPokemonSprite():
+    def __init__(
+        self,
+        userPokemon: bool,
+        pos: list
+    ):
+        self.isUserPokemon = userPokemon
+        self.position = pos
+
+        self.updateDrawInstructions(doUpdateDrawInstructions=False)
+
+        self.sprite = Sprite(
+            name="PokemonSprite",
+            drawInstructions=self.drawInstructions,
+            pos=self.position
+        )
+
+        update()
+
+    def updateDrawInstructions(self, doUpdateDrawInstructions: bool=True):
+        if self.isUserPokemon:
+            self.drawInstructions = getCurrentUserPokemonDrawInstructions()
+        else:
+            self.drawInstructions = getCurrentEnemyPokemonDrawInstructions()
+        if doUpdateDrawInstructions:
+            self.drawInstructions.insert(0, ["pensize", 3])
+            self.sprite.setDrawInstructions(self.drawInstructions)
+
+    def update(self):
+        self.updateDrawInstructions()
+        self.sprite.drawSprite()
+
 class TeamBorder():
     def __init__(self, pos: list, flipped: bool):
         self.position = pos
@@ -628,6 +663,26 @@ class OptionSelection():
         if self.isSwitchOption():
             return self.secondaryOption
         return None
+    
+class boxOfOutlines():
+    def __init__(
+        self,
+        position,
+    ):
+        outlineSpriteDrawInstructions = objectCreator.getInstructionsFromFile(fileDir=projectDirectory + "gameObjects/gui/textBox/textBoxOutline.txt")
+        self.outlineSprite = Sprite(
+            name="loggerBox",
+            drawInstructions=outlineSpriteDrawInstructions,
+            pos=position,
+            refresh=False,
+            drawSpriteOnLoad=False
+        )
+
+        self.outlineSprite.drawSprite()
+
+    def delete(self):
+        self.outlineSprite.setDrawInstructions([])
+        self.outlineSprite.drawSprite()
 
 def applyFunctionToObjectInList(l: list, func: function):
     for item in l:
@@ -922,12 +977,33 @@ def updateState():
     userHealthBar.update()
     enemyHealthBar.update()
 
+    userPokemonSprite.update()
+    enemyPokemonSprite.update()
+
 def reselectMainOption():
     global mainSelectOption
     currentButtonMap.setPosition([0,0])
     mainSelectOption = "fight"
     fightButton.select()
     updateAllButtons()
+
+def getUserPokemonDrawInstructions(front: bool, pokemon):
+    folderName = str(pokemon.getPokemon().name).lower()
+    if front:
+        fileName = "front.txt"
+    else:
+        fileName = "back.txt"
+
+    filePath = projectDirectory + "gameObjects/pokemon/" + folderName + "/" + fileName
+    return objectCreator.getInstructionsFromFile(filePath)
+
+
+def getCurrentUserPokemonDrawInstructions():
+    return getUserPokemonDrawInstructions(front=False, pokemon=currentUserPokemon)
+
+def getCurrentEnemyPokemonDrawInstructions():
+    return getUserPokemonDrawInstructions(front=True, pokemon=currentEnemyPokemon)
+
 
 def backToMainSelection(shouldReselectMainOption: bool=True):
     global currentButtonMap, subSelectOption
@@ -965,8 +1041,8 @@ updateUserPokemonButtonMap()
 
 def setup():
     global currentCanvas, userHealthBar, projectDirectory, loggerBox, currentButtonMap, mainSelectOption
-    global fightButton, pokemonButton, itemButton, runButton, uiButtons, pokemonButtons, moveButtons
-    global userTeamText, enemyTeamText, enemyHealthBar, userTeamBorder, enemyTeamBorder
+    global fightButton, pokemonButton, itemButton, runButton, uiButtons, pokemonButtons, moveButtons, buttonBox
+    global userTeamText, enemyTeamText, enemyHealthBar, userTeamBorder, enemyTeamBorder, userPokemonSprite, enemyPokemonSprite
 
 
     USER_TEAM_GUI_OFFSET = [0,0]
@@ -977,12 +1053,15 @@ def setup():
 
     currentButtonMap = ButtonMap(map=mainOptionsButtonMap)
 
-    userHealthBar = ProgressBar(maxVal=100, prefix="HP ", isUserTeam=True, position=[80, 0])
+    userHealthBar = ProgressBar(maxVal=100, prefix="HP ", isUserTeam=True, position=[80, -40])
 
     enemyHealthBar = ProgressBar(maxVal=100, prefix="HP ", isUserTeam=False, position=[-230, 150])
 
 
     loggerBox = LoggerBox(None)
+
+    buttonBox = boxOfOutlines(position=[580,0])
+
 
     fightButton = Button(position=[15,-230], text="Fight", size=0.9)
 
@@ -992,12 +1071,16 @@ def setup():
 
     runButton = Button(position=[275,-375], text="Run", size=0.9)
 
-    userTeamText = TeamMonNameText(pos=[120,40], userTeam=True)
+    userTeamText = TeamMonNameText(pos=[120,-50], userTeam=True)
 
     enemyTeamText = TeamMonNameText(pos=[-500,350], userTeam=False)
 
-    userTeamBorder = TeamBorder(pos=[300,-50], flipped=False)
+    userTeamBorder = TeamBorder(pos=[300,-120], flipped=False)
     enemyTeamBorder = TeamBorder(pos=[-290,250], flipped=True)
+
+    userPokemonSprite = CurrentPokemonSprite(userPokemon=True, pos=[-300, 0])
+
+    enemyPokemonSprite = CurrentPokemonSprite(userPokemon=False, pos=[300, 250])
 
     pokemonButtons = []
     moveButtons = []
@@ -1010,6 +1093,10 @@ def setup():
     userTeamBorder.update()
     enemyTeamBorder.update()
 
+    userPokemonSprite.update()
+    enemyPokemonSprite.update()
+
+
     reselectMainOption()
 
 
@@ -1021,6 +1108,7 @@ def update():
     enemyHealthBar.update()
 
     loggerBox.update()
+
 
 
 

@@ -9,7 +9,6 @@ pokemonMoves = {}
 currentField: Field = None
 
 
-
 #Class for pokemon moves
 class Move():
     def __init__(self, move: Enums.Moves, PP: int=None, power: int=None, priority: int=0):
@@ -191,7 +190,7 @@ class Pokemon():
 
         self.statusEffects: list[StatusEffect] = []
         
-        self.pokemon: Pokemon = pokemon
+        self.pokemon: Enums.PokemonList = pokemon
         self.moveset: MoveSet = moveset
         self.level: int = level
 
@@ -2500,6 +2499,30 @@ def createRandomPokemon():
         )
     )
 
+def createPokemonFromEnum(pokemon: Enums.PokemonList):
+    return Pokemon(
+        pokemon=pokemon,
+        level=50,
+        moveset=MoveSet(
+            Move(Enums.Moves.SCRATCH),
+            Move(Enums.Moves.FURY_ATTACK),
+            Move(Enums.Moves.SAND_ATTACK),
+            Move(Enums.Moves.PSYCHIC)
+        )
+    )
+
+def getPremadeTeam():
+    team = PokemonTeam()
+    team.addPokemon(createPokemonFromEnum(Enums.PokemonList.ABRA))
+    team.addPokemon(createPokemonFromEnum(Enums.PokemonList.AERODACTYL))
+    team.addPokemon(createPokemonFromEnum(Enums.PokemonList.ALAKAZAM))
+    team.addPokemon(createPokemonFromEnum(Enums.PokemonList.ARBOK))
+    team.addPokemon(createPokemonFromEnum(Enums.PokemonList.ARCANINE))
+    team.addPokemon(createPokemonFromEnum(Enums.PokemonList.ARTICUNO))
+    return team
+
+
+
 def autoFillPokemonTeam():
     team = PokemonTeam()
     for i in range(6):
@@ -2509,11 +2532,11 @@ def autoFillPokemonTeam():
 
 def fillUserTeam():
     # TODO, to let the user choose the team
-    return autoFillPokemonTeam()
+    return getPremadeTeam() # autoFillPokemonTeam()
 
 def fillEnemyTeam():
     # TODO, make premade enemy teams
-    return autoFillPokemonTeam()
+    return getPremadeTeam() # autoFillPokemonTeam()
 
 def getSwitchUserPokemon() -> Pokemon:
     return currentBattle.userSwitchChoice
