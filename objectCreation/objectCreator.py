@@ -1,4 +1,4 @@
-import turtle, os, sys, math
+import turtle, os, math
 
 def defineGlobalVars():
     global screen, active, objectDirectory, tempFileName, isPenUp, posX, posY, instructions, canvas, mouseDown
@@ -13,7 +13,7 @@ def defineGlobalVars():
     posX = 0
     posY = 0
     turtlePenSize = 1
-    projectDir = "/Users/main/Desktop/Pokemon-BattleSim/"
+    projectDir = os.getcwd() + "/"
     tempFileName = "currentDrawing.txt"
     savedFilesLocalDir = os.path.join(projectDir, "objects/savedFiles/")
     objectDirectory = os.path.join(projectDir, "objects/")
@@ -167,6 +167,8 @@ def drawWithInstructions(instructions, t: turtle.Turtle=None, clearTurtle: bool=
             case "pencolor":
                 pass
 
+    tDraw.penup()
+
     turtle.update()
 
 #Draws object using a file instead of instruction list
@@ -221,6 +223,8 @@ def drawObject(offset: list=None, file: str=None, clearTurtle: bool=False, t: tu
                     tDraw.pensize(int(proccesedLine))
                 case "pencolor":
                     pass
+
+    tDraw.penup()
 
     turtle.update()
 
@@ -417,10 +421,11 @@ def getDrawingHeightFromFile(fileDir: str):
 
 #Gets file path of a letter file: a, b, c, ect
 def getCharecterFileDir(char: str):
-    if char == " ":
-        return projectDir + "gameObjects/text/letterSPACE.txt"
-    else:
-        return projectDir + "gameObjects/text/letter" + char.upper() + ".txt"
+    match char:
+        case " ":
+            return projectDir + "gameObjects/text/letterSPACE.txt"
+        case _:
+            return projectDir + "gameObjects/text/letter" + char.upper() + ".txt"
 
 #Gets instructions from a file
 def getInstructionsFromFile(fileDir: str):
@@ -560,9 +565,14 @@ def generateTextInstructions(
     drawInstructionsList = []
     letterWidthsList = []
     for index, letter in enumerate(letters):
+
         letterFile = getCharecterFileDir(letter)
 
-        letterInstruction = getInstructionsFromFile(letterFile)
+        try:
+            letterInstruction = getInstructionsFromFile(letterFile)
+        except:
+            letterInstruction = getInstructionsFromFile(getCharecterFileDir(" "))
+            print("Invalid Charecter: \""  + letter + "\"")
 
         #Resizes the drawing to match the size parameter
         drawInstructionsList.append(resizeDrawingFromInstructions(
@@ -675,7 +685,8 @@ def generateFillRectInstructions(
         topRightCorner: list[float], 
         density: float, 
         hasEdges: bool=True,
-        returnInstructions: bool=True
+        returnInstructions: bool=True,
+        edgeThickness: int=1
     ):
 
     rectInsructions = []
@@ -695,6 +706,7 @@ def generateFillRectInstructions(
     ))
 
     if hasEdges:
+        rectInsructions.append(createInstruction(instruction="pensize", val=edgeThickness))
         rectInsructions.append(createInstruction(instruction="pendown", val=True))
         rectInsructions.append(createInstruction(instruction="goto", val=formatedCoords(
             leftBottemCorner[0],
@@ -718,6 +730,8 @@ def generateFillRectInstructions(
         ))
 
         rectInsructions.append(createInstruction(instruction="penup", val=True))
+
+    rectInsructions.append(createInstruction(instruction="pensize", val=1))
 
     if d==0.0:
         if returnInstructions:
@@ -911,6 +925,18 @@ def setup(
 
 
     turtle.listen()
+
+def horizontalFlipInstructionsAroundOrigin(instructions: list):
+    verticies = getVerticiesFromInstructions(instructions)
+    newVerticies = []
+    for vertex in verticies:
+        newVerticies.append([
+            -vertex[0],
+            vertex[1]
+        ])
+
+
+    return updateVerticiesInInstructions(instructions=instructions, verticies=newVerticies)
 
 def createRectCoords(bottemLeftCoords: list[float], width: float, height: float):
     return [bottemLeftCoords, addPositions(bottemLeftCoords, [width, height])]

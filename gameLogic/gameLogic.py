@@ -1,5 +1,6 @@
 from __future__ import annotations
-import os, Enums, math, random, sys
+from gameLogic import Enums
+import os, math, random, sys
 
 #VARIBLES
 pokemonBaseStats = {}
@@ -102,9 +103,22 @@ class MoveSet():
     def getMove(self, num: int=0) -> Move:
         if self.validMoveIndex(num):
             return self.moves[num]
+        return None
 
     def getMoves(self) -> list[Move]:
         return self.moves
+
+    def getBaseMoves(self) -> list[Enums.Moves]:
+        baseMoves = []
+        for move in self.getMoves():
+            baseMoves.append(move.getMove())
+        return baseMoves
+
+    def getMoveNames(self) -> list[str]:
+        baseMoveNames = []
+        for move in self.getMoves():
+            baseMoveNames.append(move.getMove().value)
+        return baseMoveNames
     
     def changeMove(self, index: int, move: Move) -> bool:
         if self.validMoveIndex(index):  
@@ -177,9 +191,9 @@ class Pokemon():
 
         self.statusEffects: list[StatusEffect] = []
         
-        self.pokemon = pokemon
-        self.moveset = moveset
-        self.level = level
+        self.pokemon: Pokemon = pokemon
+        self.moveset: MoveSet = moveset
+        self.level: int = level
 
         self.fainted = False
 
@@ -213,6 +227,12 @@ class Pokemon():
         self.recalculateBattleStats()
 
         self.hp = self.getStat(Enums.Stats.HP)
+
+    def getMoveset(self):
+        return self.moveset
+
+    def getMoves(self):
+        return self.getMoveset().getMoves()
 
     def ableToSwitch(self) -> bool:
         trappedStatusEffects = [
@@ -272,6 +292,7 @@ class Pokemon():
             effect.enterField()
 
         self.removeSubstitute()
+
 
     def switchOut(self):
         self.resetDamageCounters()
@@ -423,20 +444,28 @@ class Pokemon():
 
     def increaseStatStage(self, stat: Enums.Stats, num: int=1) -> bool:
         if self.getStage(stat) + num <= 6 and self.getStage(stat) + num >= -6:
+            if abs(num) == 1:
+                currentLogger.textDisplay(self.getName() + "'s " + stat.value + " increased by " + str(num) + " stage")
+            else:
+                currentLogger.textDisplay(self.getName() + "'s " + stat.value + " increased by " + str(num) + " stages")
             self.statStages[stat] += num
-            currentLogger.textDisplay(self.getName() + " increased " + stat.value + " by " + str(num) + " stages")
             return True
         else:
             if self.getStage(stat) - num < 0:
+                currentLogger.textDisplay(self.getName() + "'s " + stat.value + " stage is at -6")
                 self.statStages[stat] = -6
             else:
+                currentLogger.textDisplay(self.getName() + "'s " + stat.value + " stage is at 6")
                 self.statStages[stat] = 6
             return False
 
     def decreaseStatStage(self, stat: Enums.Stats, num: int=1) -> bool:
         if self.getStage(stat) - num <= 6 and self.getStage(stat) - num >= -6:
+            if abs(num) == 1:
+                currentLogger.textDisplay(self.getName() + "'s " + stat.value + " decreased by " + str(num) + " stage")
+            else:
+                currentLogger.textDisplay(self.getName() + "'s " + stat.value + " decreased by " + str(num) + " stages")
             self.statStages[stat] -= num
-            currentLogger.textDisplay(self.getName() + " decreased " + stat.value + " by " + str(num) + " stages")
             return True
         else:
             if self.getStage(stat) - num < 0:
@@ -457,6 +486,13 @@ class Pokemon():
 
     def getHP(self):
         return self.hp
+
+    def getHPPercent(self):
+        currentHP = self.getHP()
+        maxHP = self.getStat(Enums.Stats.HP)
+        if maxHP <= 0 or currentHP <= 0:
+            return 0.0
+        return currentHP/maxHP
 
     def getSubstitute(self):
         return self.substitute
@@ -496,10 +532,20 @@ class Pokemon():
         self.removeStatusEffect(Enums.StatusEffects.SUBSTITUTE)
 
     def damage(self, damage: Damage):
+        if self.hp <= 0:
+            return None
         if damage == None:
             return False
         intDamage = damage.getDamage()
         self.hp -= intDamage
+
+        if self.hp < 0:
+            intDamage += self.hp
+            self.hp = 0
+
+        currentLogger.textDisplay(self.getName() + " took " + str(intDamage) + " damage", damage=True)
+        currentLogger.textDisplay(self.getName() + " has " + str(self.getHP()) + " HP remaining", damage=True)
+
         if damage.isPhysical():
             self.currentTurnPhysicalDamage += intDamage
         elif damage.isSpecial():
@@ -512,8 +558,7 @@ class Pokemon():
         if self.hp <= 0:
             self.faint()
 
-        currentLogger.textDisplay(self.getName() + " took: " + str(intDamage) + " damage", damage=True)
-        currentLogger.textDisplay(self.getName() + " has " + str(self.getHP()) + " HP remaining", damage=True)
+
 
         return True
 
@@ -556,9 +601,9 @@ class Pokemon():
                 if self.hasType(Enums.Types.ELECTRIC):
                     return False
         if not (effect.getEffect() in self.getBaseStatusEffects()):
-            self.statusEffects.append(effect)
             if effect.getEffect().value != "temp":
                 currentLogger.textDisplay(self.getName() + " caught the: " + effect.getEffect().value + " status effect")
+            self.statusEffects.append(effect)
             return True
         self.statusEffects[self.getBaseStatusEffects().index(effect.getEffect())] = effect
         return False
@@ -803,12 +848,14 @@ def loadConstants():
     global pokemonBaseStats, pokemonTypes, pokemonMoves, projectDir, pokemonDir
 
     #File Directories
-    projectDir = "/Users/main/Desktop/Pokemon-BattleSim/"
+    projectDir = os.getcwd() + "/"
     pokemonDir = projectDir + "gameObjects/pokemon/"
     constantsDir = projectDir + "constants/"
     pokemonBaseStatsFileName = "pokemonBaseStats.txt"
     pokmeonTypesFileName = "pokemonTypes.txt"
     pokemonMovesFileName = "pokemonMoves.txt"
+
+    
 
     #Constant Varibles
     pokemonBaseStats = {}
@@ -909,10 +956,10 @@ class MessageLogger():
     def textDisplay(self, val: str, damage: bool=False):
         if damage == True:
             if self.isUserTurn():
-                self.displayLogs.append("User " + val)
+                self.displayLogs.append("Enemy " + val)
                 return True
             elif self.isEnemyTurn():
-                self.displayLogs.append("Enemy " + val)
+                self.displayLogs.append("User " + val)
                 return True
         else:
             self.displayLogs.append(val)
@@ -941,6 +988,16 @@ class MessageLogger():
             print("LOG: " + log)
 
         print("---------------------------\n")
+
+    def takeALog(self):
+        if len(self.displayLogs) == 0:
+            return None
+        logVal = self.displayLogs[0]
+        self.displayLogs.pop(0)
+        return logVal
+
+    def logsLeft(self):
+        return len(self.displayLogs)
 
 class Substitute():
     def __init__(self, pokemon: Pokemon, health: int):
@@ -1059,12 +1116,14 @@ def calculateDamage(inputs: damageParameters) -> int:
     return int(val7)
 
 def percentChance(percent: int):
+    RANGE = 100
     if percent<=0:
         return False
-    if percent >= random.randint(1,100):
+    if percent >= random.randrange(1,(100*RANGE))/RANGE:
         return True
     else:
         return False
+
 
 def calculateTypeMatchup(moveType: Enums.Types, defenderType: Enums.Types):
     return 1.0 #TODO
@@ -1095,12 +1154,21 @@ def launchMultimoveAttack(
 
     damages = []
     for power in powers:
+        damageTotal = 0
+        for damage in damages:
+            damageTotal += damage.getDamage()
+
+        if damageTotal >= enemyPokemon.getHP():
+            continue
+
         damages.append(calculateFullDamage(
             userPokemon=userPokemon,
             enemyPokemon=enemyPokemon,
             critRatio=critRatio,
             move=Move(move=move.getMove(),power=power)
         ))
+
+
 
     for i in range(len(powers)-1):
         if move.getCatagory() != Enums.MoveCatagories.SPECIAL:
@@ -1117,7 +1185,13 @@ def doubleWhammy(
         critRatio: float = 1/24
     ):
 
+    if enemyPokemon.isFainted():
+        return None
+
     for i in range(2):
+        if enemyPokemon.isFainted():
+            return None
+
         damage = calculateFullDamage(
             userPokemon=userPokemon,
             enemyPokemon=enemyPokemon,
@@ -1280,9 +1354,13 @@ def pokemonMoveEffects(
         if hitChance > 100:
             hitChance = 100
         if not percentChance(hitChance):
+
             # Recoil from (High) Jump kick
             if move.getMove() == Enums.Moves.HIGH_JUMP_KICK or move.getMove() == Enums.Moves.JUMP_KICK:
+                currentLogger.textDisplay(move.getMove().value + " missed and has recoil damage")
                 userPokemon.damage(Damage(damage=userPokemon.getStat(Enums.Stats.HP)/2, typeOfDamage=move.getCatagory()))
+            else:
+                currentLogger.textDisplay(move.getMove().value + " missed")
 
             #To give more info on what happened with the move
             return MoveReturnInfo(missed=True)
@@ -2243,12 +2321,30 @@ class Battle():
         self.currentUserPokemon.switchIn()
         self.currentEnemyPokemon.switchIn()
 
+        self.userChoice = None
+        self.userMoveChoice = None
+        self.userSwitchChoice = None
+
+        self.battleState = Enums.BattleStates.START
+
+    def setCurrentBattleState(self, state: Enums.BattleStates):
+        self.battleState = state
+
+    def getCurrentBattleState(self) -> Enums.BattleStates:
+        return self.battleState
+
+    def isBattleStateInputs(self):
+        if self.battleState == Enums.BattleStates.POLL_ALL_INPUTS:
+            return True
+        return False
+
     def getUserTeam(self) -> PokemonTeam:
         return self.userTeam
 
     def getEnemyTeam(self) -> PokemonTeam:
         return self.enemyTeam
 
+    # DECAPRATATED -- DON"T USE
     def pollNewTurnInputs(self):
         userAction = self.getUserChoice()
         enemyAction = self.getEnemyChoice()
@@ -2276,15 +2372,15 @@ class Battle():
         currentLogger.textDisplay("User " + self.getCurrentUserPokemon().getName() + " switched out.")
         self.currentUserPokemon.switchOut()
         self.currentUserPokemon = pokemonToSwitchTo
-        self.currentUserPokemon.switchIn()
         currentLogger.textDisplay("User " + self.getCurrentUserPokemon().getName() + " switched in.")
+        self.currentUserPokemon.switchIn()
 
     def switchEnemyPokemon(self, pokemonToSwitchTo: Pokemon):
         currentLogger.textDisplay("Enemy " + self.getCurrentEnemyPokemon().getName() + " switched out.")
         self.currentEnemyPokemon.switchOut()
         self.currentEnemyPokemon = pokemonToSwitchTo
-        self.currentEnemyPokemon.switchIn()
         currentLogger.textDisplay("Enemy " + self.getCurrentEnemyPokemon().getName() + " switched in.")
+        self.currentEnemyPokemon.switchIn()
 
 
     def nextTurn(self):
@@ -2300,6 +2396,7 @@ class Battle():
     def getEnemyChoice(self):
         if self.currentEnemyPokemon.isFainted():
             if len(self.enemyTeam.getAlivePokemon()) == 0:
+                print("ENEMY TEAM DEAD")
                 self.endBattle(didUserWin=True)
                 return Enums.ActionChoice.BATTLE_END
             else:
@@ -2308,6 +2405,19 @@ class Battle():
         else:
             return Enums.ActionChoice.FIGHT
 
+    def getUserChoice(self):
+        return self.userChoice
+
+    def getUserMoveChoice(self):
+        return self.userMoveChoice
+
+    def getUserSwitchChoice(self):
+        return self.userSwitchChoice
+
+
+    # Functions for having the user input via console instead of GUI
+    # DECAPRATATED:
+    """
     def getUserPokemonSwitchChoice(self) -> Pokemon:
         while True:
             print("What pokemon do you want to switch to?")
@@ -2343,9 +2453,8 @@ class Battle():
 
             print("Invalid Choice")
 
-
-    def getEnemyMoveChoice(self) -> Move:
-        return random.choice(self.currentEnemyPokemon.moveset.getMoves())
+    def setUserChoice(self, choice: Enums.ActionChoice):
+        self.userChoice = choice
 
     def getUserMoveChoice(self) -> Move:
         possibleMoves = self.currentUserPokemon.moveset.getMoves()
@@ -2353,12 +2462,17 @@ class Battle():
         for index, move in enumerate(possibleMoves):
             print(str(index+1) + ". " + move.getMove().value + " - " + move.getDescription())
 
+
         while True:
             choice = input("Move (enter the number): ")
             for move in possibleMoves:
                 if choice.isnumeric() and int(choice) <= len(possibleMoves) and int(choice) > 0:
                     return self.currentUserPokemon.moveset.getMove(int(choice)-1)
             print("Invalid Option")
+    """
+
+    def getEnemyMoveChoice(self) -> Move:
+        return random.choice(self.currentEnemyPokemon.moveset.getMoves())
 
     def getCurrentUserPokemon(self):
         return self.currentUserPokemon
@@ -2402,7 +2516,7 @@ def fillEnemyTeam():
     return autoFillPokemonTeam()
 
 def getSwitchUserPokemon() -> Pokemon:
-    return currentBattle.getUserPokemonSwitchChoice()
+    return currentBattle.userSwitchChoice
 
 def getSwitchEnemyPokemon() -> Pokemon:
     # TODO, pokmeon AI for what pokemon to switch to
@@ -2437,14 +2551,14 @@ def moveUserWithMove(move: Move):
     if currentBattle.getCurrentUserPokemon().isFainted():
         return None
     currentLogger.setUserTurn()
-    currentLogger.textDisplay("User moved with " + str(move.getMove().value))
+    currentLogger.textDisplay("User " + currentBattle.getCurrentUserPokemon().getName() + " moved with " + str(move.getMove().value))
     return pokemonMoveEffects(move=move, userPokemon=currentBattle.getCurrentUserPokemon(), enemyPokemon=currentBattle.getCurrentEnemyPokemon())
 
 def moveEnemyWithMove(move: Move):
     if currentBattle.getCurrentEnemyPokemon().isFainted():
         return None
     currentLogger.setEnemyTurn()
-    currentLogger.textDisplay("Enemy moved with " + str(move.getMove().value))
+    currentLogger.textDisplay("Enemy " + currentBattle.getCurrentEnemyPokemon().getName() + " moved with " + str(move.getMove().value))
     return pokemonMoveEffects(move=move, userPokemon=currentBattle.getCurrentEnemyPokemon(), enemyPokemon=currentBattle.getCurrentUserPokemon())
 
 def moveUserFirstWithMove(userMove: Move, enemyMove: Move):
@@ -2489,11 +2603,56 @@ def calculateMoveOrderAndApplyEffects(moves: list[Move]):
     elif enemyMove != None: # Only the enemy makes a move
         return [None, moveEnemyWithMove(enemyMove)]
 
+def convertUItoGameMainOption(mainOption: str):
+    if mainOption == None:
+        return None
+    match mainOption.lower():
+        case "fight":
+            return Enums.ActionChoice.FIGHT
+        case "pokemon":
+            return Enums.ActionChoice.CHANGE_POKEMON
+        case "item":
+            return Enums.ActionChoice.ITEM
+        case "run":
+            return Enums.ActionChoice.EXIT
+    
+    return None
+
+def convertUItoGameSecondOption(secondOption: str):
+    if secondOption == None:
+        return None
+
+    # If the second option is a pokemon
+    pokemons = currentBattle.getUserTeam().getAlivePokemon()
+    for mon in pokemons:
+        if mon.getName().lower() == secondOption.lower():
+            return mon
+    
+
+    # If the second option is a move
+    moveNames = currentBattle.getCurrentUserPokemon().getMoveset().getMoveNames()
+    if secondOption in moveNames:
+        index: int = moveNames.index(secondOption)
+        move: Move = currentBattle.getCurrentUserPokemon().getMoveset().getMove(index)
+        return move
+
+    # If the second option is an item # TODO
+
+    #Defualt return value
+    return None
+
+def getCurrentUserPokemon() -> Pokemon:
+    return currentBattle.getCurrentUserPokemon()
+
+def getCurrentEnemyPokemon() -> Pokemon:
+    return currentBattle.getCurrentEnemyPokemon()
+
 def startBattle():
     global currentField, currentBattle, currentLogger
     playerTeam = fillUserTeam()
     enemyTeam = fillEnemyTeam()
 
+    
 
     currentLogger = MessageLogger()
 
@@ -2501,11 +2660,86 @@ def startBattle():
 
     currentBattle = Battle(playerTeam, enemyTeam)
 
-    while newTurn():
-        pass
         
+def advanceBattleState(
+        choice: Enums.ActionChoice=None, 
+        secondaryChoice=None
+    ):
+    match currentBattle.getCurrentBattleState():
+        case Enums.BattleStates.START:
+            currentBattle.setCurrentBattleState(Enums.BattleStates.POLL_ALL_INPUTS)
 
+        case Enums.BattleStates.POLL_ALL_INPUTS:
+            if choice == None:
+                return None
 
+            if secondaryChoice == None:
+                return None
+
+            isUserWinner = False # FIX WIN CONDITION #TODO
+
+            if choice == Enums.ActionChoice.BATTLE_END:
+                if isUserWinner == None:
+                    return None
+                currentBattle.endBattle(didUserWin=isUserWinner)
+
+            enemyMove = None
+            if currentBattle.getEnemyChoice() == Enums.ActionChoice.FIGHT:
+                enemyMove = currentBattle.getEnemyMoveChoice()
+
+            match choice:
+                case Enums.ActionChoice.EXIT:
+                    sys.exit()
+                case Enums.ActionChoice.CHANGE_POKEMON:
+                    if not (type(secondaryChoice) is Pokemon):
+                        return None
+                    currentBattle.switchUserPokemon(secondaryChoice)
+                    calculateMoveOrderAndApplyEffects(moves=[
+                        None,
+                        enemyMove
+                    ])
+                case Enums.ActionChoice.ITEM:
+                    pass # TODO
+                case Enums.ActionChoice.FIGHT:
+                    if not (type(secondaryChoice) is Move):
+                        return None
+                    calculateMoveOrderAndApplyEffects(moves=[
+                        secondaryChoice,
+                        enemyMove
+                    ])
+
+            currentBattle.setCurrentBattleState(Enums.BattleStates.DISPLAY_MOVE_RESULTS)
+            
+        case Enums.BattleStates.DISPLAY_MOVE_RESULTS:
+            if currentLogger.logsLeft() != 0:
+                return None
+            currentBattle.setCurrentBattleState(Enums.BattleStates.POLL_ALL_INPUTS)
+
+    return currentBattle.getCurrentBattleState()
+
+def notStartBattleState():
+    if currentBattle.getCurrentBattleState() != Enums.BattleStates.START:
+        return True
+    return False
+
+def getUserAlivePokemonNames():
+    userAlivePokemonNames = []
+    for mon in currentBattle.getUserTeam().getAlivePokemon():
+        userAlivePokemonNames.append(mon.getName())
+    return userAlivePokemonNames
+
+def getUserAliveNoneFormatPokemon():
+    userAlivePokemonNames = getUserAlivePokemonNames()
+    if len(userAlivePokemonNames) < 6:
+        for i in range(6-len(userAlivePokemonNames)):
+            userAlivePokemonNames.append(None)
+    return userAlivePokemonNames
+
+def getUserMoveNames():
+    return currentBattle.getUserTeam().getCurrentPokemon().getMoveset().getMoveNames()
+
+# DECAPRATATED -- DON'T USE, I JUST DON"T WANT TO GO THROUGH ALL THE EFFORT OF DELETING IT
+# REPLACED BY ADVANCE BATTLE STATE
 def newTurn():
     currentLogger.nextTurn()
 
@@ -2537,7 +2771,6 @@ def newTurn():
 
     return True
     
-
 def endBattle():
     pass
 
@@ -2545,10 +2778,10 @@ def endBattle():
 def setup():
     loadConstants()
 
-
 #Main function
 def main():
     setup()
     startBattle()
 
-main()
+if __name__ == "__main__":
+    main()

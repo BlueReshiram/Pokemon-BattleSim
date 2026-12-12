@@ -13,7 +13,6 @@ class Stats(Enum):
     ACCURACY = "ACCURACY"
     EVASIVENESS = "EVASIVENESS"
 
-
 class Types(Enum):
     NORMAL = "Normal"
     FIRE = "Fire"
@@ -30,6 +29,11 @@ class Types(Enum):
     GHOST = "Ghost"
     ROCK = "Rock"
     DRAGON = "Dragon"
+
+class BattleStates(Enum):
+    START = 1,
+    POLL_ALL_INPUTS = 2
+    DISPLAY_MOVE_RESULTS = 3
 
 class StatusEffects(Enum):
     BURN = "BRN"
@@ -65,6 +69,7 @@ class ActionChoice(Enum):
     CHANGE_POKEMON = "Pokemon"
     FIGHT = "Fight"
     BATTLE_END = "Battle End"
+    ITEM = "Item"
 
 class FieldEffects(Enum):
     LIGHT_SCREEN = "temp"

@@ -1,10 +1,11 @@
 import turtle, os
 from gameObjects import ui
 from objectCreation import objectCreator
+from gameLogic import gameLogic
 
 #CONSTANTS:
 SCREEN_SIZE = [1200,900]
-SPRITE_MAIN_FILE_PATH = "/Users/main/Desktop/Pokemon-BattleSim/gameObjects"
+SPRITE_MAIN_FILE_PATH = os.getcwd() + "/" + "gameObjects"
 
 KEY_BINDS = {
     "right" : ["d", "Right"],
@@ -19,8 +20,6 @@ KEY_BINDS = {
 #Global Vars:
 running = True
 
-
-
 #KEY AND MOUSE FUNCTIONS
 def rightButtonBinding():
     ui.moveCurrentButtonMapRight()
@@ -31,18 +30,45 @@ def upButtonBinding():
 def downButtonBinding():
     ui.moveCurrentButtonMapDown()
 def aButtonBinding():
-    currentButtonVal = ui.getCurrentButtonMapValue()
-    match currentButtonVal:
-        case "fight":
-            gotoFightMenue()
-        case "pokemon":
-            gotoPokemonMenue()
-        case "item":
-            gotoItemMenue()
-        case "run":
-            returnToMainMenue()
+    option: ui.OptionSelection = ui.clickCurrentButton()
+    if option != None:
+        mainOption = option.mainOption
+        secondaryOption = option.secondaryOption
+
+        mainOption = gameLogic.convertUItoGameMainOption(mainOption)
+        secondaryOption = gameLogic.convertUItoGameSecondOption(secondaryOption)
+
+        if mainOption != None and secondaryOption != None:
+            gameLogic.advanceBattleState(choice=mainOption, secondaryChoice=secondaryOption)
+            ui.disableButtonMaps()
+            transferData()
+            ui.updateState()
+            ui.loggerBox.setText(gameLogic.currentLogger.takeALog())
+            ui.backToMainSelection(shouldReselectMainOption=False)
+            return None
+        
+    if gameLogic.currentLogger.logsLeft() == 0 and not gameLogic.currentBattle.isBattleStateInputs():
+        if gameLogic.notStartBattleState():
+            ui.enableButtonMaps()
+            ui.backToMainSelection()
+            ui.loggerBox.setText(None)
+
+    gameLogic.advanceBattleState()
+    print("BATTLE STATE: " + str(gameLogic.currentBattle.getCurrentBattleState().name))
+    if gameLogic.currentBattle.isBattleStateInputs():
+        ui.enableButtonMaps()
+        ui.loggerBox.setText(None)
+    else:
+        print("TAKING A LOG")
+        ui.loggerBox.setText(gameLogic.currentLogger.takeALog())
+        print("LOGS LEFT: " + str(gameLogic.currentLogger.logsLeft()))
+
+
+    
+    return None
+
 def bButtonBinding():
-    pass
+    ui.backToMainSelection()
 def closeProgramButtonBinding():
     global running
     running = False
@@ -64,14 +90,12 @@ def setButtonBindings(screen: turtle._Screen):
     for key in KEY_BINDS.get("escape"):
         screen.onkey(closeProgramButtonBinding, key)
 
-def returnToMainMenue():
-    pass
-def gotoItemMenue():
-    pass
-def gotoPokemonMenue():
-    pass
-def gotoFightMenue():
-    pass
+def transferData():
+        ui.setUserAvailableMoves(gameLogic.getUserMoveNames())
+        ui.setUserAvailablePokemon(gameLogic.getUserAliveNoneFormatPokemon())
+
+        ui.setCurrentUserPokemon(gameLogic.getCurrentUserPokemon())
+        ui.setCurrentEnemyPokemon(gameLogic.getCurrentEnemyPokemon())
 
 #Setting everything up
 def setup():
@@ -88,17 +112,28 @@ def setup():
     setupUI()
 
 def setupUI():
+    gameLogic.main()
+
+    transferData()
+    
     ui.setup()
     ui.update()
 
+    ui.updateState()
 
 
 def main():
     setup()
 
     while running:
+        # Key binds (I think)
         turtle.listen()
+
+        transferData()
+
+        # Redraw screen
         turtle.update()
+
 
         
 
