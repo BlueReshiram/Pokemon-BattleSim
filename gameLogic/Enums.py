@@ -3,6 +3,51 @@ from enum import Enum
 pokemonTypes = ["normal", "fire", "water", "electric", "grass", "ice", "fighting", "poison", 
                 "ground", "flying", "psychic", "bug", "ghost", "rock", "dragon"]
 
+
+class UseablePokemon(Enum):
+    ABRA = 63
+    AERODACTYL = 142
+    ALAKAZAM = 65
+    ARBOK = 24
+    ARCANINE = 59
+    ARTICUNO = 144
+    BEEDRILL = 15
+    BELLSPROUT = 69
+    BLASTOISE = 9
+    BULBASAUR = 1
+    BUTTERFREE = 12
+    CATERPIE = 10
+    CHANSEY = 113
+    CHARIZARD = 6
+    CHARMANDER = 4
+    CHARMELEON = 5
+    CLEFABLE = 36
+    CLEFAIRY = 35
+    CLOYSTER = 91
+    CUBONE = 104
+    DEWGONG = 87
+    DIGLETT = 50
+    DITTO = 132
+    DODRIO = 85
+    DODUO = 84
+    DRAGONAIR = 148
+    DRAGONITE = 149
+    DRATINI = 147
+    DROWZEE = 96
+    DUGTRIO = 51
+    EEVEE = 133
+    EKANS = 23
+    ELECTABUZZ = 125
+    ELECTRODE = 101
+    EXEGGCUTE = 102
+    EXEGGUTOR = 103
+    FARFETCHD = 83
+    FEAROW = 22
+    FLAREON = 136
+    GASTLY = 92
+    GENGAR = 94
+    GEODUDE = 74
+
 class Stats(Enum):
     HP = "HP"
     DEFENSE = "DEFENSE"
@@ -34,6 +79,7 @@ class BattleStates(Enum):
     START = 1,
     POLL_ALL_INPUTS = 2
     DISPLAY_MOVE_RESULTS = 3
+    FORCE_USER_SWITCH = 4
 
 class StatusEffects(Enum):
     BURN = "BRN"
@@ -241,6 +287,154 @@ class MoveCatagories(Enum):
     PHYSICAL = "Physical"
     STATUS = "Status"
 
+class AvailableMoves(Enum):
+    ABSORB = "Absorb"
+    ACID = "Acid"
+    ACID_ARMOR = "Acid Armor"
+    AGILITY = "Agility"
+    AMNESIA = "Amnesia"
+    AURORA_BEAM = "Aurora Beam"
+    BITE = "Bite"
+    BLIZZARD = "Blizzard"
+    BONE_CLUB = "Bone Club"
+    BONEMERANG = "Bonemerang"
+    BUBBLE = "Bubble"
+    BUBBLE_BEAM = "Bubble Beam"
+    CLAMP = "Clamp"
+    COMET_PUNCH = "Comet Punch"
+    CONFUSE_RAY = "Confuse Ray"
+    CONFUSION = "Confusion"
+    CRABHAMMER = "Crabhammer"
+    CUT = "Cut"
+    DEFENSE_CURL = "Defense Curl"
+    DIZZY_PUNCH = "Dizzy Punch"
+    DOUBLE_KICK = "Double Kick"
+    DOUBLE_SLAP = "Double Slap"
+    DOUBLE_TEAM = "Double Team"
+    DOUBLE_EDGE = "Double-Edge"
+    DRAGON_RAGE = "Dragon Rage"
+    DREAM_EATER = "Dream Eater"
+    DRILL_PECK = "Drill Peck"
+    EARTHQUAKE = "Earthquake"
+    EGG_BOMB = "Egg Bomb"
+    EMBER = "Ember"
+    EXPLOSION = "Explosion"
+    FIRE_BLAST = "Fire Blast"
+    FIRE_PUNCH = "Fire Punch"
+    FIRE_SPIN = "Fire Spin"
+    FISSURE = "Fissure"
+    FLAMETHROWER = "Flamethrower"
+    FLASH = "Flash"
+    FLY = "Fly"
+    FOCUS_ENERGY = "Focus Energy"
+    FURY_ATTACK = "Fury Attack"
+    FURY_SWIPES = "Fury Swipes"
+    GLARE = "Glare"
+    GROWL = "Growl"
+    GROWTH = "Growth"
+    GUILLOTINE = "Guillotine"
+    GUST = "Gust"
+    HARDEN = "Harden"
+    HAZE = "Haze"
+    HEADBUTT = "Headbutt"
+    HIGH_JUMP_KICK = "High Jump Kick"
+    HORN_ATTACK = "Horn Attack"
+    HORN_DRILL = "Horn Drill"
+    HYDRO_PUMP = "Hydro Pump"
+    HYPER_BEAM = "Hyper Beam"
+    HYPER_FANG = "Hyper Fang"
+    HYPNOSIS = "Hypnosis"
+    ICE_BEAM = "Ice Beam"
+    ICE_PUNCH = "Ice Punch"
+    JUMP_KICK = "Jump Kick"
+    KARATE_CHOP = "Karate Chop"
+    KINESIS = "Kinesis"
+    LEECH_LIFE = "Leech Life"
+    LEECH_SEED = "Leech Seed"
+    LEER = "Leer"
+    LICK = "Lick"
+    LIGHT_SCREEN = "Light Screen"
+    LOVELY_KISS = "Lovely Kiss"
+    LOW_KICK = "Low Kick"
+    MEDITATE = "Meditate"
+    MEGA_DRAIN = "Mega Drain"
+    MEGA_KICK = "Mega Kick"
+    MEGA_PUNCH = "Mega Punch"
+    MIMIC = "Mimic"
+    MINIMIZE = "Minimize"
+    MIRROR_MOVE = "Mirror Move"
+    MIST = "Mist"
+    NIGHT_SHADE = "Night Shade"
+    PECK = "Peck"
+    PETAL_DANCE = "Petal Dance"
+    PIN_MISSILE = "Pin Missile"
+    POISON_GAS = "Poison Gas"
+    POISON_POWDER = "Poison Powder"
+    POISON_STING = "Poison Sting"
+    POUND = "Pound"
+    PSYBEAM = "Psybeam"
+    PSYCHIC = "Psychic"
+    PSYWAVE = "Psywave"
+    QUICK_ATTACK = "Quick Attack"
+    RAGE = "Rage"
+    RAZOR_LEAF = "Razor Leaf"
+    RAZOR_WIND = "Razor Wind"
+    RECOVER = "Recover"
+    REFLECT = "Reflect"
+    REST = "Rest"
+    ROCK_SLIDE = "Rock Slide"
+    ROCK_THROW = "Rock Throw"
+    ROLLING_KICK = "Rolling Kick"
+    SAND_ATTACK = "Sand Attack"
+    SCRATCH = "Scratch"
+    SCREECH = "Screech"
+    SEISMIC_TOSS = "Seismic Toss"
+    SELF_DESTRUCT = "Self-Destruct"
+    SHARPEN = "Sharpen"
+    SING = "Sing"
+    SKULL_BASH = "Skull Bash"
+    SKY_ATTACK = "Sky Attack"
+    SLAM = "Slam"
+    SLASH = "Slash"
+    SLEEP_POWDER = "Sleep Powder"
+    SLUDGE = "Sludge"
+    SMOG = "Smog"
+    SMOKESCREEN = "Smokescreen"
+    SOFT_BOILED = "Soft-Boiled"
+    SOLAR_BEAM = "Solar Beam"
+    SONIC_BOOM = "Sonic Boom"
+    SPIKE_CANNON = "Spike Cannon"
+    SPLASH = "Splash"
+    SPORE = "Spore"
+    STOMP = "Stomp"
+    STRENGTH = "Strength"
+    STRING_SHOT = "String Shot"
+    STRUGGLE = "Struggle"
+    STUN_SPORE = "Stun Spore"
+    SUBMISSION = "Submission"
+    SUBSTITUTE = "Substitute"
+    SUPER_FANG = "Super Fang"
+    SUPERSONIC = "Supersonic"
+    SURF = "Surf"
+    SWIFT = "Swift"
+    SWORDS_DANCE = "Swords Dance"
+    TACKLE = "Tackle"
+    TAIL_WHIP = "Tail Whip"
+    TAKE_DOWN = "Take Down"
+    THUNDER = "Thunder"
+    THUNDER_PUNCH = "Thunder Punch"
+    THUNDER_SHOCK = "Thunder Shock"
+    THUNDER_WAVE = "Thunder Wave"
+    THUNDERBOLT = "Thunderbolt"
+    TOXIC = "Toxic"
+    TRI_ATTACK = "Tri Attack"
+    TWINEEDLE = "Twineedle"
+    VINE_WHIP = "Vine Whip"
+    VISE_GRIP = "Vise Grip"
+    WATER_GUN = "Water Gun"
+    WATERFALL = "Waterfall"
+    WING_ATTACK = "Wing Attack"
+
 class Moves(Enum):
     ABSORB = "Absorb"
     ACID = "Acid"
@@ -407,3 +601,191 @@ class Moves(Enum):
     WING_ATTACK = "Wing Attack"
     WITHDRAW = "Withdraw"
     WRAP = "Wrap"
+
+legalMoves = {
+    PokemonList.BULBASAUR : [
+        Moves.TACKLE,
+        Moves.GROWL,
+        Moves.LEECH_LIFE,
+        Moves.VINE_WHIP,
+        Moves.POISON_POWDER,
+        Moves.RAZOR_LEAF,
+        Moves.GROWTH,
+        Moves.SLEEP_POWDER,
+        Moves.SOLAR_BEAM,
+        Moves.SWORDS_DANCE,
+        Moves.TOXIC,
+        Moves.BODY_SLAM,
+        Moves.TAKE_DOWN,
+        Moves.DOUBLE_EDGE,
+        Moves.RAGE,
+        Moves.MEGA_DRAIN,
+        Moves.SOLAR_BEAM,
+        Moves.MIMIC,
+        Moves.DOUBLE_TEAM,
+        Moves.REFLECT,
+        Moves.BIDE,
+        Moves.REST,
+        Moves.SUBSTITUTE,
+        Moves.CUT
+    ],
+
+    PokemonList.IVYSAUR : [
+        Moves.TACKLE,
+        Moves.GROWL,
+        Moves.LEECH_LIFE,
+        Moves.VINE_WHIP,
+        Moves.POISON_POWDER,
+        Moves.RAZOR_LEAF,
+        Moves.GROWTH,
+        Moves.SLEEP_POWDER,
+        Moves.SOLAR_BEAM,
+        Moves.SWORDS_DANCE,
+        Moves.TOXIC,
+        Moves.BODY_SLAM,
+        Moves.TAKE_DOWN,
+        Moves.DOUBLE_EDGE,
+        Moves.RAGE,
+        Moves.MEGA_DRAIN,
+        Moves.SOLAR_BEAM,
+        Moves.MIMIC,
+        Moves.DOUBLE_TEAM,
+        Moves.REFLECT,
+        Moves.BIDE,
+        Moves.REST,
+        Moves.SUBSTITUTE,
+        Moves.CUT
+    ],
+
+    PokemonList.VENUSAUR : [
+        Moves.TACKLE,
+        Moves.GROWL,
+        Moves.LEECH_LIFE,
+        Moves.VINE_WHIP,
+        Moves.POISON_POWDER,
+        Moves.RAZOR_LEAF,
+        Moves.GROWTH,
+        Moves.SLEEP_POWDER,
+        Moves.SOLAR_BEAM,
+        Moves.SWORDS_DANCE,
+        Moves.TOXIC,
+        Moves.BODY_SLAM,
+        Moves.TAKE_DOWN,
+        Moves.DOUBLE_EDGE,
+        Moves.RAGE,
+        Moves.MEGA_DRAIN,
+        Moves.SOLAR_BEAM,
+        Moves.MIMIC,
+        Moves.DOUBLE_TEAM,
+        Moves.REFLECT,
+        Moves.BIDE,
+        Moves.REST,
+        Moves.SUBSTITUTE,
+        Moves.CUT
+    ],
+
+    PokemonList.CHARMANDER : [
+        Moves.SCRATCH,
+        Moves.GROWL,
+        Moves.EMBER,
+        Moves.LEER,
+        Moves.RAGE,
+        Moves.SLASH,
+        Moves.FLAMETHROWER,
+        Moves.FIRE_SPIN,
+        Moves.MEGA_PUNCH,
+        Moves.SWORDS_DANCE,
+        Moves.MEGA_KICK,
+        Moves.TOXIC,
+        Moves.BODY_SLAM,
+        Moves.TAKE_DOWN,
+        Moves.DOUBLE_EDGE,
+        Moves.SUBMISSION,
+        Moves.COUNTER,
+        Moves.SEISMIC_TOSS,
+        Moves.RAGE,
+        Moves.DRAGON_RAGE,
+        Moves.DIG,
+        Moves.MIMIC,
+        Moves.DOUBLE_TEAM,
+        Moves.REFLECT,
+        Moves.BIDE,
+        Moves.FIRE_BLAST,
+        Moves.SWIFT,
+        Moves.SKULL_BASH,
+        Moves.REST,
+        Moves.SUBSTITUTE,
+        Moves.CUT,
+        Moves.STRENGTH
+    ],
+
+    PokemonList.CHARMELEON : [
+        Moves.SCRATCH,
+        Moves.GROWL,
+        Moves.EMBER,
+        Moves.LEER,
+        Moves.RAGE,
+        Moves.SLASH,
+        Moves.FLAMETHROWER,
+        Moves.FIRE_SPIN,
+        Moves.MEGA_PUNCH,
+        Moves.SWORDS_DANCE,
+        Moves.MEGA_KICK,
+        Moves.TOXIC,
+        Moves.BODY_SLAM,
+        Moves.TAKE_DOWN,
+        Moves.DOUBLE_EDGE,
+        Moves.SUBMISSION,
+        Moves.COUNTER,
+        Moves.SEISMIC_TOSS,
+        Moves.RAGE,
+        Moves.DRAGON_RAGE,
+        Moves.DIG,
+        Moves.MIMIC,
+        Moves.DOUBLE_TEAM,
+        Moves.REFLECT,
+        Moves.BIDE,
+        Moves.FIRE_BLAST,
+        Moves.SWIFT,
+        Moves.SKULL_BASH,
+        Moves.REST,
+        Moves.SUBSTITUTE,
+        Moves.CUT,
+        Moves.STRENGTH
+    ],
+
+    PokemonList.CHARIZARD : [
+        Moves.SCRATCH,
+        Moves.GROWL,
+        Moves.EMBER,
+        Moves.LEER,
+        Moves.RAGE,
+        Moves.SLASH,
+        Moves.FLAMETHROWER,
+        Moves.FIRE_SPIN,
+        Moves.MEGA_PUNCH,
+        Moves.SWORDS_DANCE,
+        Moves.MEGA_KICK,
+        Moves.TOXIC,
+        Moves.BODY_SLAM,
+        Moves.TAKE_DOWN,
+        Moves.DOUBLE_EDGE,
+        Moves.SUBMISSION,
+        Moves.COUNTER,
+        Moves.SEISMIC_TOSS,
+        Moves.RAGE,
+        Moves.DRAGON_RAGE,
+        Moves.DIG,
+        Moves.MIMIC,
+        Moves.DOUBLE_TEAM,
+        Moves.REFLECT,
+        Moves.BIDE,
+        Moves.FIRE_BLAST,
+        Moves.SWIFT,
+        Moves.SKULL_BASH,
+        Moves.REST,
+        Moves.SUBSTITUTE,
+        Moves.CUT,
+        Moves.STRENGTH
+    ]
+}

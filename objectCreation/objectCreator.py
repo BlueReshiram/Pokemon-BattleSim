@@ -19,8 +19,6 @@ def defineGlobalVars():
     objectDirectory = os.path.join(projectDir, "objects/")
     tempFileDir = os.path.join(objectDirectory, tempFileName)
 
-    print(tempFileDir)
-
     instructions = {
         "goto" : "a",
         "penup" : "b",
@@ -201,7 +199,6 @@ def drawObject(offset: list=None, file: str=None, clearTurtle: bool=False, t: tu
         for line in f:
             proccesedLine = line.strip("\n")
             instruction = getKeyFromVal(instructions, proccesedLine[0])
-            print(instruction)
             proccesedLine = proccesedLine[1:]
 
             match instruction:
@@ -570,7 +567,6 @@ def generateTextInstructions(
             letterInstruction = getInstructionsFromFile(letterFile)
         except:
             letterInstruction = getInstructionsFromFile(getCharecterFileDir(" "))
-            print("Invalid Charecter: \""  + letter + "\"")
 
         #Resizes the drawing to match the size parameter
         drawInstructionsList.append(resizeDrawingFromInstructions(
@@ -1003,7 +999,7 @@ def start():
 def main():
 
     setup(
-        doClearTempFile=True,
+        doClearTempFile=False,
         doTestingSetup=True,
         doBindDrawings=True
     )

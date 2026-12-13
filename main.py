@@ -3,32 +3,40 @@ from gameObjects import ui
 from objectCreation import objectCreator
 from gameLogic import gameLogic
 
-#CONSTANTS:
-SCREEN_SIZE = [1200,900]
+# CONSTANTS:
+SCREEN_SIZE = [1200, 900]
 SPRITE_MAIN_FILE_PATH = os.getcwd() + "/" + "gameObjects"
-
 KEY_BINDS = {
-    "right" : ["d", "Right"],
-    "left" : ["a", "Left"],
-    "up" : ["w", "Up"],
-    "down" : ["s", "Down"],
-    "a" : ["q", "z", "1"],
-    "b" : ["e", "c", "2"],
-    "escape" : ["Escape"]
+    "right": ["d", "Right"],
+    "left": ["a", "Left"],
+    "up": ["w", "Up"],
+    "down": ["s", "Down"],
+    "a": ["q", "z", "1"],
+    "b": ["e", "c", "2"],
+    "escape": ["Escape"],
 }
 
-#Global Vars:
+# Global Vars:
 running = True
 
-#KEY AND MOUSE FUNCTIONS
+
+# KEY AND MOUSE FUNCTIONS
 def rightButtonBinding():
     ui.moveCurrentButtonMapRight()
+
+
 def leftButtonBinding():
     ui.moveCurrentButtonMapLeft()
+
+
 def upButtonBinding():
     ui.moveCurrentButtonMapUp()
+
+
 def downButtonBinding():
     ui.moveCurrentButtonMapDown()
+
+
 def aButtonBinding():
     option: ui.OptionSelection = ui.clickCurrentButton()
     if option != None:
@@ -39,41 +47,64 @@ def aButtonBinding():
         secondaryOption = gameLogic.convertUItoGameSecondOption(secondaryOption)
 
         if mainOption != None and secondaryOption != None:
-            gameLogic.advanceBattleState(choice=mainOption, secondaryChoice=secondaryOption)
+            gameLogic.advanceBattleState(
+                choice=mainOption, secondaryChoice=secondaryOption
+            )
+
             ui.disableButtonMaps()
+            ui.loggerBox.setText(gameLogic.currentLogger.takeALog())
+
             transferData()
             ui.updateState()
-            ui.loggerBox.setText(gameLogic.currentLogger.takeALog())
+
             ui.backToMainSelection(shouldReselectMainOption=False)
             return None
-        
-    if gameLogic.currentLogger.logsLeft() == 0 and not gameLogic.currentBattle.isBattleStateInputs():
-        if gameLogic.notStartBattleState():
+
+    if (
+        gameLogic.currentLogger.logsLeft() == 0
+        and not gameLogic.currentBattle.isBattleStateInputs()
+    ):
+        if (
+            gameLogic.notStartBattleState() 
+            and not gameLogic.currentBattle.isBattleStateForceSwitch()
+        ):
             ui.enableButtonMaps()
             ui.backToMainSelection()
-            ui.loggerBox.setText(None)
 
     gameLogic.advanceBattleState()
-    print("BATTLE STATE: " + str(gameLogic.currentBattle.getCurrentBattleState().name))
+    
     if gameLogic.currentBattle.isBattleStateInputs():
         ui.enableButtonMaps()
         ui.loggerBox.setText(None)
     else:
-        print("TAKING A LOG")
-        ui.loggerBox.setText(gameLogic.currentLogger.takeALog())
-        print("LOGS LEFT: " + str(gameLogic.currentLogger.logsLeft()))
+        if not gameLogic.currentBattle.isBattleStateForceSwitch():
+            ui.loggerBox.setText(gameLogic.currentLogger.takeALog())
+        else:
+            ui.enableButtonMaps()
+            ui.loggerBox.setText("Your pokemon has fainted, switch it")
 
+    if (
+        (
+            ui.mainSelectOption == "fight"
+            or ui.mainSelectOption == "item"
+        )
+        and gameLogic.currentBattle.isBattleStateForceSwitch()
+    ):
+        ui.backToMainSelection()
 
-    
     return None
+
 
 def bButtonBinding():
     ui.backToMainSelection()
+
+
 def closeProgramButtonBinding():
     global running
     running = False
 
-#Setting the button bindings for the game
+
+# Setting the button bindings for the game
 def setButtonBindings(screen: turtle._Screen):
     for key in KEY_BINDS.get("up"):
         screen.onkey(upButtonBinding, key)
@@ -90,32 +121,33 @@ def setButtonBindings(screen: turtle._Screen):
     for key in KEY_BINDS.get("escape"):
         screen.onkey(closeProgramButtonBinding, key)
 
+
 def transferData():
-        ui.setUserAvailableMoves(gameLogic.getUserMoveNames())
-        ui.setUserAvailablePokemon(gameLogic.getUserAliveNoneFormatPokemon())
+    ui.setUserAvailableMoves(gameLogic.getUserMoveNames())
+    ui.setUserAvailablePokemon(gameLogic.getUserAliveNoneFormatPokemon())
 
-        ui.setCurrentUserPokemon(gameLogic.getCurrentUserPokemon())
-        ui.setCurrentEnemyPokemon(gameLogic.getCurrentEnemyPokemon())
+    ui.setCurrentUserPokemon(gameLogic.getCurrentUserPokemon())
+    ui.setCurrentEnemyPokemon(gameLogic.getCurrentEnemyPokemon())
 
-#Setting everything up
+
+# Setting everything up
 def setup():
     objectCreator.setup(screenSize=SCREEN_SIZE)
 
     setButtonBindings(objectCreator.screen)
 
     spriteFiles = {
-        "background" : os.path.join(SPRITE_MAIN_FILE_PATH, "background.txt"),
-
+        "background": os.path.join(SPRITE_MAIN_FILE_PATH, "background.txt"),
     }
 
-
     setupUI()
+
 
 def setupUI():
     gameLogic.main()
 
     transferData()
-    
+
     ui.setup()
     ui.update()
 
@@ -134,7 +166,5 @@ def main():
         # Redraw screen
         turtle.update()
 
-
-        
 
 main()

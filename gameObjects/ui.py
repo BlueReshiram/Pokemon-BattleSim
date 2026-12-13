@@ -3,14 +3,8 @@ from objectCreation import objectCreator
 import sys
 
 
-
-
-class CurrentPokemonSprite():
-    def __init__(
-        self,
-        userPokemon: bool,
-        pos: list
-    ):
+class CurrentPokemonSprite:
+    def __init__(self, userPokemon: bool, pos: list):
         self.isUserPokemon = userPokemon
         self.position = pos
 
@@ -19,12 +13,12 @@ class CurrentPokemonSprite():
         self.sprite = Sprite(
             name="PokemonSprite",
             drawInstructions=self.drawInstructions,
-            pos=self.position
+            pos=self.position,
         )
 
         update()
 
-    def updateDrawInstructions(self, doUpdateDrawInstructions: bool=True):
+    def updateDrawInstructions(self, doUpdateDrawInstructions: bool = True):
         if self.isUserPokemon:
             self.drawInstructions = getCurrentUserPokemonDrawInstructions()
         else:
@@ -37,14 +31,19 @@ class CurrentPokemonSprite():
         self.updateDrawInstructions()
         self.sprite.drawSprite()
 
-class TeamBorder():
+
+class TeamBorder:
     def __init__(self, pos: list, flipped: bool):
         self.position = pos
         self.flipped = flipped
 
-        spriteInstrucitons = objectCreator.getInstructionsFromFile(projectDirectory + "gameObjects/gui/border/teamBorder.txt")
+        spriteInstrucitons = objectCreator.getInstructionsFromFile(
+            projectDirectory + "gameObjects/gui/border/teamBorder.txt"
+        )
         if self.flipped:
-            spriteInstrucitons = objectCreator.horizontalFlipInstructionsAroundOrigin(spriteInstrucitons)
+            spriteInstrucitons = objectCreator.horizontalFlipInstructionsAroundOrigin(
+                spriteInstrucitons
+            )
 
         self.borderSprite = Sprite(
             name="borderTeamInfoSprite",
@@ -55,18 +54,15 @@ class TeamBorder():
     def update(self):
         self.borderSprite.drawSprite()
 
-class ButtonMap():
-    def __init__(
-            self,
-            map: list[list]
-        ):
-        self.map = map
 
+class ButtonMap:
+    def __init__(self, map: list[list]):
+        self.map = map
 
         if len(map) != 0:
             self.rows = len(map)
             self.cols = len(map[0])
-            self.currentPosition = [0,0]
+            self.currentPosition = [0, 0]
         else:
             self.rows = 0
             self.cols = 0
@@ -74,6 +70,7 @@ class ButtonMap():
 
     def getRows(self):
         return self.rows
+
     def getCols(self):
         return self.cols
 
@@ -121,7 +118,7 @@ class ButtonMap():
     def resetCurrentPos(self):
         if self.rows != 0:
             if self.cols != 0:
-                self.currentPosition = [0,0]
+                self.currentPosition = [0, 0]
                 return True
         self.currentPosition = None
         return False
@@ -154,12 +151,21 @@ class ButtonMap():
         else:
             return None
 
-class Sprite():
-    def __init__(self, name: str, drawInstructions: list, pos: list=[0,0], refresh=False, drawSpriteOnLoad=False, canvas=None):
+
+class Sprite:
+    def __init__(
+        self,
+        name: str,
+        drawInstructions: list,
+        pos: list = [0, 0],
+        refresh=False,
+        drawSpriteOnLoad=False,
+        canvas=None,
+    ):
         global spriteIDS
-        self.name = name #Name of sprite
-        self.drawInstructions = drawInstructions #Drawing instructions of sprite
-        self.posX, self.posY = pos[0], pos[1] #Position of sprite
+        self.name = name  # Name of sprite
+        self.drawInstructions = drawInstructions  # Drawing instructions of sprite
+        self.posX, self.posY = pos[0], pos[1]  # Position of sprite
 
         spriteIDS += 1
         self.spriteID = spriteIDS
@@ -173,62 +179,62 @@ class Sprite():
         if drawSpriteOnLoad:
             self.drawSprite()
 
-    #Moves the sprite to a location
+    # Moves the sprite to a location
     def moveTo(self, position: list):
         self.posX = position[0]
         self.posY = position[1]
 
         self.drawSprite()
 
-    #Sets the canvas a sprite is on
+    # Sets the canvas a sprite is on
     def setCanvas(self, canvas: Canvas):
         self.canvas = canvas
 
-    #Rests the sprite's canvas
+    # Rests the sprite's canvas
     def removeCanvas(self):
         self.canvas = None
-
 
     def deleteSprite(self):
         if self.canvas != None:
             self.canvas.removeSprite((self.getID()))
 
-    #Gets the ID of a sprite
+    # Gets the ID of a sprite
     def getID(self):
         return self.spriteID
 
     def nextFrame(self):
         if self.refresh:
             self.drawSprite()
-            
+
     def drawSprite(self):
         objectCreator.drawWithInstructions(
             instructions=objectCreator.offsetDrawingInstructions(
-                instructions=self.drawInstructions,
-                offset=[self.posX, self.posY]
-            ), 
-            t=self.turtle, 
-            clearTurtle=True
+                instructions=self.drawInstructions, offset=[self.posX, self.posY]
+            ),
+            t=self.turtle,
+            clearTurtle=True,
         )
 
     def setDrawInstructions(self, drawInstructions: list):
         self.drawInstructions = drawInstructions
 
-class Button():
+
+class Button:
     def __init__(
-            self,
-            position: list[float],
-            text: str,
-            size: float=1,
-            startSelected: bool=False,
-            startHidden: bool=False
-        ):
+        self,
+        position: list[float],
+        text: str,
+        size: float = 1,
+        startSelected: bool = False,
+        startHidden: bool = False,
+    ):
 
         self.hidden = startHidden
 
         self.size = size
 
-        self.textOffset = [50,20]
+        self.textOffset = [40, 20]
+    
 
         self.position = position
 
@@ -237,14 +243,23 @@ class Button():
         else:
             self.text = text
 
-
         self.selected = startSelected
 
-        self.pointerDrawInstructions = objectCreator.getInstructionsFromFile(projectDirectory + "gameObjects/gui/pointer/pointer.txt")
+        self.pointerDrawInstructions = objectCreator.getInstructionsFromFile(
+            projectDirectory + "gameObjects/gui/pointer/pointer.txt"
+        )
+
+        POINTER_OFFSET = [40, 20]
+
+        self.pointerDrawInstructions = objectCreator.offsetDrawingInstructions(
+            instructions=self.pointerDrawInstructions,
+            offset=POINTER_OFFSET
+        )
+
         self.pointerDrawInstructions = objectCreator.resizeDrawingFromInstructions(
-            origin=[-10,200], 
-            dilationScale=size, 
-            instructions=self.pointerDrawInstructions
+            origin=[0, 0],
+            dilationScale=size,
+            instructions=self.pointerDrawInstructions,
         )
         self.textDrawInstructions = self.generateTextInstructions()
 
@@ -253,7 +268,7 @@ class Button():
             drawInstructions=self.textDrawInstructions,
             pos=position,
             refresh=False,
-            drawSpriteOnLoad=False
+            drawSpriteOnLoad=False,
         )
 
         self.update()
@@ -261,6 +276,7 @@ class Button():
     def hide(self):
         self.hidden = True
         self.update()
+
     def show(self):
         self.hidden = False
         self.update()
@@ -276,13 +292,13 @@ class Button():
         return objectCreator.generateTextInstructions(
             position=self.textOffset,
             text=self.text,
-            s=self.size/2,
+            s=self.size / 2,
             a="left",
             aTop="center",
-            thickness=t
+            thickness=t,
         )
 
-    def setText(self, text: str, andUpdate: bool=True):
+    def setText(self, text: str, andUpdate: bool = True):
         self.text = text
         if text == None:
             self.text = ""
@@ -293,8 +309,7 @@ class Button():
         self.textDrawInstructions = self.generateTextInstructions()
         if self.isSelected():
             fullDrawInstructions = objectCreator.combineDrawInstructions(
-                self.generateTextInstructions(),
-                self.pointerDrawInstructions
+                self.generateTextInstructions(), self.pointerDrawInstructions
             )
         else:
             fullDrawInstructions = self.textDrawInstructions
@@ -307,47 +322,45 @@ class Button():
 
         return True
 
-
     def isSelected(self):
         return self.selected
+
     def isUnselected(self):
         return not self.selected
 
     def select(self):
         self.selected = True
+
     def unselect(self):
         self.selected = False
 
-class LoggerBox():
-    def __init__(
-        self,
-        startingText: str="",
-        autoSpliceText: bool=True
-    ):
-        
+
+class LoggerBox:
+    def __init__(self, startingText: str = "", autoSpliceText: bool = True):
+
         self.currentText = startingText
 
         self.autoSpliceText = autoSpliceText
 
         outlineSpriteDrawInstructions = objectCreator.getInstructionsFromFile(
-            fileDir=projectDirectory + "gameObjects/gui/textBox/textBoxOutline.txt")
+            fileDir=projectDirectory + "gameObjects/gui/textBox/textBoxOutline.txt"
+        )
         self.outlineSprite = Sprite(
             name="loggerBox",
             drawInstructions=outlineSpriteDrawInstructions,
-            pos=[0,0],
+            pos=[0, 0],
             refresh=False,
-            drawSpriteOnLoad=False
+            drawSpriteOnLoad=False,
         )
 
-
-        self.textOffset = [-570,-180]
+        self.textOffset = [-570, -180]
 
         self.textSprite = Sprite(
             name="textSprite",
             pos=self.textOffset,
             refresh=False,
             drawSpriteOnLoad=False,
-            drawInstructions=self.generateTextInstructions(self.currentText)
+            drawInstructions=self.generateTextInstructions(self.currentText),
         )
 
         self.outlineSprite.drawSprite()
@@ -355,66 +368,73 @@ class LoggerBox():
 
     def enableAutoSplice(self):
         self.autoSpliceText = True
-        
+
     def disableAutoSplice(self):
         self.autoSpliceText = False
 
     def update(self):
-        self.textSprite.setDrawInstructions(self.generateTextInstructions(self.currentText))
+        self.textSprite.setDrawInstructions(
+            self.generateTextInstructions(self.currentText)
+        )
         self.textSprite.drawSprite()
 
     def generateTextInstructions(self, text: str):
-        if text=="":
+        if text == "":
             return []
         if self.autoSpliceText:
-            textList = spliceTextToNewLines(text=text, maxCharLength=14).split("\n")
+            textList = spliceTextToNewLines(text=text, maxCharLength=16).split("\n")
         else:
             textList = text.split("\n")
-        textSize = 0.4
+        textSize = 0.3
         allLineTextInstructions = []
         yOffset = 0
         lineBuffer = 10
         for textPiece in textList:
             textInstructions = objectCreator.generateTextInstructions(
-                position=[0,0],
-                text=textPiece,
-                s=textSize,
-                a="left",
-                thickness=2
+                position=[0, 0], text=textPiece, s=textSize, a="left", thickness=2
             )
-            textInstructions = objectCreator.offsetDrawingInstructions(instructions=textInstructions, offset=[0,yOffset])
-            allLineTextInstructions = objectCreator.combineDrawInstructions(allLineTextInstructions, textInstructions)
-            yOffset -= objectCreator.getDrawingHeightFromInstructions(textInstructions) - lineBuffer
+            textInstructions = objectCreator.offsetDrawingInstructions(
+                instructions=textInstructions, offset=[0, yOffset]
+            )
+            allLineTextInstructions = objectCreator.combineDrawInstructions(
+                allLineTextInstructions, textInstructions
+            )
+            yOffset -= (
+                objectCreator.getDrawingHeightFromInstructions(textInstructions)
+                - lineBuffer
+            )
 
         return allLineTextInstructions
 
-    def setText(self, text: str="", updateAfter: bool=True):
+    def setText(self, text: str = "", updateAfter: bool = True):
         if text != None:
             self.currentText = text
         else:
             self.currentText = ""
         if updateAfter:
             self.update()
-    def clearText(self, updateAfter: bool=True):
+
+    def clearText(self, updateAfter: bool = True):
         self.currentText = ""
         if updateAfter:
             self.update()
 
-class ProgressBar():
+
+class ProgressBar:
     BAR_WIDTH = 350
     BAR_HEIGHT = 20
     BAR_DENSITY = 0.5
     EDGE_THICKNESS = 2
 
     def __init__(
-            self,
-            maxVal: float,
-            isUserTeam: bool,
-            prefix: str="",
-            position: list[float]=[0.0,0.0],
-            currentVal: float=None,
-            size: float=1.0
-        ):
+        self,
+        maxVal: float,
+        isUserTeam: bool,
+        prefix: str = "",
+        position: list[float] = [0.0, 0.0],
+        currentVal: float = None,
+        size: float = 1.0,
+    ):
 
         self.isUserTeam = isUserTeam
 
@@ -423,7 +443,7 @@ class ProgressBar():
         if currentVal != None:
             self.currentValue = currentVal
 
-        self.prefix=prefix
+        self.prefix = prefix
 
         prefixSpriteOffset = [0.0, 0.0]
         self.prefixSprite = Sprite(
@@ -431,62 +451,67 @@ class ProgressBar():
             drawInstructions=objectCreator.generateTextInstructions(
                 position=position,
                 text=self.prefix,
-                s=size/8,
+                s=size / 8,
                 a="right",
                 aTop="center",
-                thickness=3
+                thickness=3,
             ),
             pos=objectCreator.addPositions(position, prefixSpriteOffset),
             refresh=False,
-            drawSpriteOnLoad=False
+            drawSpriteOnLoad=False,
         )
         self.prefixSprite.setCanvas(currentCanvas)
         currentCanvas.addSprite(self.prefixSprite)
 
-
         self.barSpritePos = objectCreator.createRectCoords(
-            bottemLeftCoords=position, 
-            width=self.BAR_WIDTH*size, 
-            height=self.BAR_HEIGHT*size)
+            bottemLeftCoords=position,
+            width=self.BAR_WIDTH * size,
+            height=self.BAR_HEIGHT * size,
+        )
 
         self.outLineRectInstructions = objectCreator.generateFillRectInstructions(
-                leftBottemCorner=self.barSpritePos[0],
-                topRightCorner=self.barSpritePos[1],
-                density=0.0,
-                hasEdges=True,
-                edgeThickness=self.EDGE_THICKNESS
-            )
+            leftBottemCorner=self.barSpritePos[0],
+            topRightCorner=self.barSpritePos[1],
+            density=0.0,
+            hasEdges=True,
+            edgeThickness=self.EDGE_THICKNESS,
+        )
 
-        self.mainFillRect = self.generateMainFillRectInstructions(percent=self.getPercent())
-
+        self.mainFillRect = self.generateMainFillRectInstructions(
+            percent=self.getPercent()
+        )
 
         self.barSprite = Sprite(
             name="progressBarMainSprite",
-            drawInstructions=objectCreator.combineDrawInstructions(self.outLineRectInstructions, self.mainFillRect),
+            drawInstructions=objectCreator.combineDrawInstructions(
+                self.outLineRectInstructions, self.mainFillRect
+            ),
             pos=position,
             refresh=False,
         )
 
-
         self.barSprite.setCanvas(currentCanvas)
         currentCanvas.addSprite(self.barSprite)
-
 
     def generateMainFillRectInstructions(self, percent: float):
         if percent > 0 and percent <= 1:
             return objectCreator.generateFillRectInstructions(
-                    leftBottemCorner=self.barSpritePos[0],
-                    topRightCorner=[self.barSpritePos[1][0] * percent, self.barSpritePos[1][1]],
-                    density=self.BAR_DENSITY,
-                    hasEdges=True
-                )
+                leftBottemCorner=self.barSpritePos[0],
+                topRightCorner=[
+                    (self.barSpritePos[1][0] - self.barSpritePos[0][0]) * percent
+                    + self.barSpritePos[0][0],
+                    self.barSpritePos[1][1],
+                ],
+                density=self.BAR_DENSITY,
+                hasEdges=True,
+            )
         else:
             return objectCreator.generateFillRectInstructions(
-                    leftBottemCorner=self.barSpritePos[0],
-                    topRightCorner=[self.barSpritePos[1][0] * percent, self.barSpritePos[1][1]],
-                    density=0,
-                    hasEdges=True
-                )
+                leftBottemCorner=self.barSpritePos[0],
+                topRightCorner=self.barSpritePos[1],
+                density=0,
+                hasEdges=True,
+            )
 
     def setPercent(self, percent: float):
         if percent >= 0 and percent <= 1:
@@ -502,7 +527,7 @@ class ProgressBar():
 
     def getPercent(self):
         if self.isUserTeam == None:
-            return (self.currentValue/self.maxValue)
+            return self.currentValue / self.maxValue
         else:
             if self.isUserTeam == True:
                 percent = currentUserPokemon.getHPPercent()
@@ -520,29 +545,28 @@ class ProgressBar():
                 return 0.0
 
     def update(self):
-        self.mainFillRect = self.generateMainFillRectInstructions(percent=self.getPercent())
+        self.mainFillRect = self.generateMainFillRectInstructions(
+            percent=self.getPercent()
+        )
         self.updateBarDrawInstructions()
         self.barSprite.drawSprite()
         self.prefixSprite.drawSprite()
 
     def updateBarDrawInstructions(self):
-        self.barSprite.setDrawInstructions(objectCreator.combineDrawInstructions(
-            self.outLineRectInstructions, 
-            self.mainFillRect
-        ))
+        self.barSprite.setDrawInstructions(
+            objectCreator.combineDrawInstructions(
+                self.outLineRectInstructions, self.mainFillRect
+            )
+        )
 
-class TeamMonNameText():
 
-    def __init__(
-        self,
-        pos: list,
-        userTeam: bool
-    ):
+class TeamMonNameText:
+    def __init__(self, pos: list, userTeam: bool):
 
-        TEXT_OFFSET = [0,0]
+        TEXT_OFFSET = [0, 0]
         self.TEXT_THICKNESS = 3
         self.TEXT_SIZE = 0.5
-        
+
         self.userTeam = userTeam
         self.pos = pos
 
@@ -550,7 +574,7 @@ class TeamMonNameText():
             name="teamMonNameTextSprite",
             drawInstructions=[],
             pos=objectCreator.addPositions(TEXT_OFFSET, self.pos),
-            refresh=False
+            refresh=False,
         )
 
         update()
@@ -563,25 +587,22 @@ class TeamMonNameText():
 
         self.textSprite.setDrawInstructions(
             objectCreator.generateTextInstructions(
-                position=[0,0],
+                position=[0, 0],
                 text=self.text,
                 s=self.TEXT_SIZE,
                 a="left",
                 aTop="bottom",
-                thickness=self.TEXT_THICKNESS
+                thickness=self.TEXT_THICKNESS,
             )
         )
 
         self.textSprite.drawSprite()
 
+
 # WIP, might just not do since it's not really nessacary
-class TeamInfoBox():
+class TeamInfoBox:
     def __init__(
-        self,
-        hpBar: ProgressBar,
-        monNameText: TeamMonNameText,
-        pos: list,
-        flipped: bool
+        self, hpBar: ProgressBar, monNameText: TeamMonNameText, pos: list, flipped: bool
     ):
         self.flipped = flipped
         self.pos = pos
@@ -592,7 +613,7 @@ class TeamInfoBox():
         pass
 
 
-class Canvas():
+class Canvas:
     def __init__(self):
         self.sprites = {}
 
@@ -625,12 +646,8 @@ class Canvas():
             sprite.nextFrame()
 
 
-class OptionSelection():
-    def __init__(
-        self,
-        mainOption: str,
-        secondaryOption: str
-    ):
+class OptionSelection:
+    def __init__(self, mainOption: str, secondaryOption: str):
         self.mainOption = mainOption
         self.secondaryOption = secondaryOption
 
@@ -663,19 +680,22 @@ class OptionSelection():
         if self.isSwitchOption():
             return self.secondaryOption
         return None
-    
-class boxOfOutlines():
+
+
+class boxOfOutlines:
     def __init__(
         self,
         position,
     ):
-        outlineSpriteDrawInstructions = objectCreator.getInstructionsFromFile(fileDir=projectDirectory + "gameObjects/gui/textBox/textBoxOutline.txt")
+        outlineSpriteDrawInstructions = objectCreator.getInstructionsFromFile(
+            fileDir=projectDirectory + "gameObjects/gui/textBox/textBoxOutline.txt"
+        )
         self.outlineSprite = Sprite(
             name="loggerBox",
             drawInstructions=outlineSpriteDrawInstructions,
             pos=position,
             refresh=False,
-            drawSpriteOnLoad=False
+            drawSpriteOnLoad=False,
         )
 
         self.outlineSprite.drawSprite()
@@ -684,43 +704,56 @@ class boxOfOutlines():
         self.outlineSprite.setDrawInstructions([])
         self.outlineSprite.drawSprite()
 
+
 def applyFunctionToObjectInList(l: list, func: function):
     for item in l:
         func(item)
+
 
 def moveCurrentButtonMapLeft():
     currentButtonMap.moveLeft()
     reloadButtonSelection()
 
+
 def moveCurrentButtonMapRight():
     currentButtonMap.moveRight()
     reloadButtonSelection()
+
 
 def moveCurrentButtonMapUp():
     currentButtonMap.moveUp()
     reloadButtonSelection()
 
+
 def moveCurrentButtonMapDown():
     currentButtonMap.moveDown()
     reloadButtonSelection()
 
+
 def getCurrentButtonMapValue():
     return currentButtonMap.getCurrentButton()
 
+def hasSecondarySelection():
+    if subSelectOption == None:
+        return False
+    return True
+
 def unselectAllButtons():
-    applyFunctionToObjectInList(l=uiButtons, func=lambda x : x.unselect())
-    applyFunctionToObjectInList(l=getPokemonButtons(), func=lambda x : x.unselect())
-    applyFunctionToObjectInList(l=getMoveButtons(), func=lambda x : x.unselect())
+    applyFunctionToObjectInList(l=uiButtons, func=lambda x: x.unselect())
+    applyFunctionToObjectInList(l=getPokemonButtons(), func=lambda x: x.unselect())
+    applyFunctionToObjectInList(l=getMoveButtons(), func=lambda x: x.unselect())
+
 
 def updateAllButtons():
-    applyFunctionToObjectInList(l=uiButtons, func=lambda x : x.update())
-    applyFunctionToObjectInList(l=getPokemonButtons(), func=lambda x : x.update())
-    applyFunctionToObjectInList(l=getMoveButtons(), func=lambda x : x.update())
+    applyFunctionToObjectInList(l=uiButtons, func=lambda x: x.update())
+    applyFunctionToObjectInList(l=getPokemonButtons(), func=lambda x: x.update())
+    applyFunctionToObjectInList(l=getMoveButtons(), func=lambda x: x.update())
+
 
 def reloadButtonSelection():
     global mainSelectOption, subSelectOption
     currentButton = currentButtonMap.getCurrentButton()
-        
+
     unselectAllButtons()
 
     if currentButton == None:
@@ -754,24 +787,29 @@ def reloadButtonSelection():
             subSelectOption = currentButton
     updateAllButtons()
 
+
 def getMainButtons() -> list[Button]:
     return [fightButton, pokemonButton, runButton, itemButton]
 
+
 def hideButtons(buttons: list[Button]):
-    applyFunctionToObjectInList(l=buttons, func=lambda x : x.hide())
+    applyFunctionToObjectInList(l=buttons, func=lambda x: x.hide())
+
 
 def showButtons(buttons: list[Button]):
-    applyFunctionToObjectInList(l=buttons, func=lambda x : x.show())
+    applyFunctionToObjectInList(l=buttons, func=lambda x: x.show())
 
 
 def hideMainButtons():
     hideButtons(getMainButtons())
 
+
 def showMainButtons():
     showButtons(getMainButtons())
 
+
 def spliceTextToNewLines(text: str, maxCharLength: int):
-    if text==None:
+    if text == None:
         return ""
     fullText = text.split(" ")
     textArr = []
@@ -788,23 +826,21 @@ def spliceTextToNewLines(text: str, maxCharLength: int):
 
     return "".join(textArr)
 
+
 def updateUserMoveButtonMap():
     global userMovesButtonMap
     userMovesButtonMap = [
         [userAvailableMoves[0], userAvailableMoves[1]],
-        [userAvailableMoves[2], userAvailableMoves[3]]
+        [userAvailableMoves[2], userAvailableMoves[3]],
     ]
+
 
 def setUserAvailableMoves(moveNames: list[str]):
     global userAvailableMoves
-    userAvailableMoves = [
-        moveNames[0],
-        moveNames[1],
-        moveNames[2],
-        moveNames[3]
-    ]
+    userAvailableMoves = [moveNames[0], moveNames[1], moveNames[2], moveNames[3]]
 
     updateUserMoveButtonMap()
+
 
 def updateUserPokemonButtonMap():
     global userAvailablePokemonButtonMap
@@ -817,45 +853,51 @@ def updateUserPokemonButtonMap():
         [userAvailablePokemon[5]],
     ]
 
+
 def setUserAvailablePokemon(pokemonNames: list[str]):
     global userAvailablePokemon
     userAvailablePokemon = [
-        pokemonNames[0], 
-        pokemonNames[1], 
-        pokemonNames[2], 
-        pokemonNames[3], 
-        pokemonNames[4], 
-        pokemonNames[5]
+        pokemonNames[0],
+        pokemonNames[1],
+        pokemonNames[2],
+        pokemonNames[3],
+        pokemonNames[4],
+        pokemonNames[5],
     ]
 
     updateUserPokemonButtonMap()
 
+
 def hidePokemonButtons():
-    applyFunctionToObjectInList(l=getPokemonButtons(), func=lambda x : x.hide())
+    applyFunctionToObjectInList(l=getPokemonButtons(), func=lambda x: x.hide())
+
+
 def showPokemonButtons():
     refreshPokemonButtons()
-    applyFunctionToObjectInList(l=getPokemonButtons(), func=lambda x : x.show())
+    applyFunctionToObjectInList(l=getPokemonButtons(), func=lambda x: x.show())
+
 
 def hideMoveButtons():
-    applyFunctionToObjectInList(l=getMoveButtons(), func=lambda x : x.hide())
+    applyFunctionToObjectInList(l=getMoveButtons(), func=lambda x: x.hide())
+
 
 def showMoveButtons():
     refreshMoveButtons()
-    applyFunctionToObjectInList(l=getMoveButtons(), func=lambda x : x.show())
+    applyFunctionToObjectInList(l=getMoveButtons(), func=lambda x: x.show())
+
 
 def clickCurrentButton():
     global buttonClickActive, selectionOption, currentButtonMap, subSelectOption
     if buttonMapsDisabled:
         return None
-    
+
     if isFullOptionSelected():
         tempSubSel = subSelectOption
+        subSelectOption = None
 
-        return OptionSelection(
-            mainOption=mainSelectOption,
-            secondaryOption=tempSubSel
-            )
+        return OptionSelection(mainOption=mainSelectOption, secondaryOption=tempSubSel)
     else:
+
         mainChoice = currentButtonMap.getCurrentButton()
 
         if mainChoice == None:
@@ -882,20 +924,25 @@ def clickCurrentButton():
 
     return None
 
+
 def getSelectionOption():
     return selectionOption
+
 
 def clearSelectionOption():
     global selectionOption
     selectionOption = None
+
 
 def isFullOptionSelected():
     if mainSelectOption != None:
         if subSelectOption != None:
             return True
 
+
 def getButtonMapsState():
     return buttonMapsDisabled
+
 
 def enableButtonMaps():
     global buttonMapsDisabled
@@ -909,15 +956,19 @@ def disableButtonMaps():
     unselectAllButtons()
     updateAllButtons()
 
+
 def exitBattle():
     # MAKE AN ACTUAL EXIT (TODO)
     sys.exit()
 
+
 def getMoveButtons():
     return moveButtons
 
+
 def getPokemonButtons():
     return pokemonButtons
+
 
 def refreshPokemonButtons():
     global pokemonButtons
@@ -933,18 +984,21 @@ def refreshPokemonButtons():
         pos = [xCoord, yCoord]
 
         text = None
-        if mainSelectOption.lower()=="pokemon":
+        if mainSelectOption.lower() == "pokemon":
             text = mapVals[i]
 
-        pokemonButtons.append(Button(
-            position=[xCoord,yCoord],
-            text=text,
-            size=size,
-            startSelected=False,
-            startHidden=True
-        ))
+        pokemonButtons.append(
+            Button(
+                position=[xCoord, yCoord],
+                text=text,
+                size=size,
+                startSelected=False,
+                startHidden=True,
+            )
+        )
 
         yCoord += spacer
+
 
 def refreshMoveButtons():
     global moveButtons
@@ -955,21 +1009,52 @@ def refreshMoveButtons():
     vals = currentButtonMap.getValues()
     moveNames = [None, None, None, None]
     if mainSelectOption != None:
-        if mainSelectOption.lower()=="fight":
+        if mainSelectOption.lower() == "fight":
             moveNames = [vals[0], vals[1], vals[2], vals[3]]
 
-    moveButtons.append(Button(position=[15,-230], text=moveNames[0], size=MOVE_BUTTON_SIZE, startHidden=True))
-    moveButtons.append(Button(position=[275,-230], text=moveNames[1], size=MOVE_BUTTON_SIZE, startHidden=True))
-    moveButtons.append(Button(position=[15,-375], text=moveNames[2], size=MOVE_BUTTON_SIZE, startHidden=True))
-    moveButtons.append(Button(position=[275,-375], text=moveNames[3], size=MOVE_BUTTON_SIZE, startHidden=True))
+    moveButtons.append(
+        Button(
+            position=[15, -230],
+            text=moveNames[0],
+            size=MOVE_BUTTON_SIZE,
+            startHidden=True,
+        )
+    )
+    moveButtons.append(
+        Button(
+            position=[275, -230],
+            text=moveNames[1],
+            size=MOVE_BUTTON_SIZE,
+            startHidden=True,
+        )
+    )
+    moveButtons.append(
+        Button(
+            position=[15, -375],
+            text=moveNames[2],
+            size=MOVE_BUTTON_SIZE,
+            startHidden=True,
+        )
+    )
+    moveButtons.append(
+        Button(
+            position=[275, -375],
+            text=moveNames[3],
+            size=MOVE_BUTTON_SIZE,
+            startHidden=True,
+        )
+    )
+
 
 def setCurrentUserPokemon(pokemon):
     global currentUserPokemon
     currentUserPokemon = pokemon
 
+
 def setCurrentEnemyPokemon(pokemon):
     global currentEnemyPokemon
     currentEnemyPokemon = pokemon
+
 
 def updateState():
     userTeamText.update()
@@ -980,12 +1065,14 @@ def updateState():
     userPokemonSprite.update()
     enemyPokemonSprite.update()
 
+
 def reselectMainOption():
     global mainSelectOption
-    currentButtonMap.setPosition([0,0])
+    currentButtonMap.setPosition([0, 0])
     mainSelectOption = "fight"
     fightButton.select()
     updateAllButtons()
+
 
 def getUserPokemonDrawInstructions(front: bool, pokemon):
     folderName = str(pokemon.getPokemon().name).lower()
@@ -1001,11 +1088,12 @@ def getUserPokemonDrawInstructions(front: bool, pokemon):
 def getCurrentUserPokemonDrawInstructions():
     return getUserPokemonDrawInstructions(front=False, pokemon=currentUserPokemon)
 
+
 def getCurrentEnemyPokemonDrawInstructions():
     return getUserPokemonDrawInstructions(front=True, pokemon=currentEnemyPokemon)
 
 
-def backToMainSelection(shouldReselectMainOption: bool=True):
+def backToMainSelection(shouldReselectMainOption: bool = True):
     global currentButtonMap, subSelectOption
     currentButtonMap = ButtonMap(map=mainOptionsButtonMap)
     hidePokemonButtons()
@@ -1013,18 +1101,16 @@ def backToMainSelection(shouldReselectMainOption: bool=True):
     unselectAllButtons()
     showMainButtons()
 
-    subSelectOption = None 
+    subSelectOption = None
 
     if shouldReselectMainOption:
         reselectMainOption()
 
-#CONSTANTS
+
+# CONSTANTS
 spriteIDS = 0
-#Button Mappings
-mainOptionsButtonMap = [
-    ["fight", "pokemon"],
-    ["item", "run"]
-]
+# Button Mappings
+mainOptionsButtonMap = [["fight", "pokemon"], ["item", "run"]]
 
 mainSelectOption = None
 subSelectOption = None
@@ -1039,13 +1125,30 @@ updateUserMoveButtonMap()
 userAvailablePokemon = [None, None, None, None, None, None]
 updateUserPokemonButtonMap()
 
+
 def setup():
-    global currentCanvas, userHealthBar, projectDirectory, loggerBox, currentButtonMap, mainSelectOption
-    global fightButton, pokemonButton, itemButton, runButton, uiButtons, pokemonButtons, moveButtons, buttonBox
-    global userTeamText, enemyTeamText, enemyHealthBar, userTeamBorder, enemyTeamBorder, userPokemonSprite, enemyPokemonSprite
-
-
-    USER_TEAM_GUI_OFFSET = [0,0]
+    global \
+        currentCanvas, \
+        userHealthBar, \
+        projectDirectory, \
+        loggerBox, \
+        currentButtonMap, \
+        mainSelectOption, \
+        fightButton, \
+        pokemonButton, \
+        itemButton, \
+        runButton, \
+        uiButtons, \
+        pokemonButtons, \
+        moveButtons, \
+        buttonBox, \
+        userTeamText, \
+        enemyTeamText, \
+        enemyHealthBar, \
+        userTeamBorder, \
+        enemyTeamBorder, \
+        userPokemonSprite, \
+        enemyPokemonSprite
 
     projectDirectory = objectCreator.projectDir
 
@@ -1053,30 +1156,32 @@ def setup():
 
     currentButtonMap = ButtonMap(map=mainOptionsButtonMap)
 
-    userHealthBar = ProgressBar(maxVal=100, prefix="HP ", isUserTeam=True, position=[80, -40])
+    userHealthBar = ProgressBar(
+        maxVal=100, prefix="HP ", isUserTeam=True, position=[80, -40]
+    )
 
-    enemyHealthBar = ProgressBar(maxVal=100, prefix="HP ", isUserTeam=False, position=[-230, 150])
-
+    enemyHealthBar = ProgressBar(
+        maxVal=100, prefix="HP ", isUserTeam=False, position=[-230, 150]
+    )
 
     loggerBox = LoggerBox(None)
 
-    buttonBox = boxOfOutlines(position=[580,0])
+    buttonBox = boxOfOutlines(position=[580, 0])
 
+    fightButton = Button(position=[15, -230], text="Fight", size=0.9)
 
-    fightButton = Button(position=[15,-230], text="Fight", size=0.9)
+    pokemonButton = Button(position=[275, -230], text="Pokemon", size=0.9)
 
-    pokemonButton = Button(position=[275,-230], text="Pokemon", size=0.9)
+    itemButton = Button(position=[15, -375], text="Item", size=0.9)
 
-    itemButton = Button(position=[15,-375], text="Item", size=0.9)
+    runButton = Button(position=[275, -375], text="Run", size=0.9)
 
-    runButton = Button(position=[275,-375], text="Run", size=0.9)
+    userTeamText = TeamMonNameText(pos=[120, -50], userTeam=True)
 
-    userTeamText = TeamMonNameText(pos=[120,-50], userTeam=True)
+    enemyTeamText = TeamMonNameText(pos=[-500, 350], userTeam=False)
 
-    enemyTeamText = TeamMonNameText(pos=[-500,350], userTeam=False)
-
-    userTeamBorder = TeamBorder(pos=[300,-120], flipped=False)
-    enemyTeamBorder = TeamBorder(pos=[-290,250], flipped=True)
+    userTeamBorder = TeamBorder(pos=[300, -120], flipped=False)
+    enemyTeamBorder = TeamBorder(pos=[-290, 250], flipped=True)
 
     userPokemonSprite = CurrentPokemonSprite(userPokemon=True, pos=[-300, 0])
 
@@ -1086,9 +1191,11 @@ def setup():
     moveButtons = []
 
     uiButtons = [
-        fightButton, pokemonButton, itemButton, runButton,
+        fightButton,
+        pokemonButton,
+        itemButton,
+        runButton,
     ]
-
 
     userTeamBorder.update()
     enemyTeamBorder.update()
@@ -1096,9 +1203,7 @@ def setup():
     userPokemonSprite.update()
     enemyPokemonSprite.update()
 
-
     reselectMainOption()
-
 
 
 def update():
@@ -1108,8 +1213,3 @@ def update():
     enemyHealthBar.update()
 
     loggerBox.update()
-
-
-
-
-
