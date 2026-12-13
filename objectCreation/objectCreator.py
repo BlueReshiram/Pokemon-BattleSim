@@ -167,7 +167,6 @@ def drawWithInstructions(instructions, t: turtle.Turtle=None, clearTurtle: bool=
             case "pencolor":
                 pass
 
-    tDraw.penup()
 
     turtle.update()
 
@@ -224,7 +223,6 @@ def drawObject(offset: list=None, file: str=None, clearTurtle: bool=False, t: tu
                 case "pencolor":
                     pass
 
-    tDraw.penup()
 
     turtle.update()
 
