@@ -1,7 +1,9 @@
-import turtle, os
+import turtle, os, time
 from gameObjects import ui
 from objectCreation import objectCreator
 from gameLogic import gameLogic
+
+# Pokemon Showdown Assets used as insperation for this projects assets.
 
 # CONSTANTS:
 SCREEN_SIZE = [1200, 900]
@@ -18,6 +20,7 @@ KEY_BINDS = {
 
 # Global Vars:
 running = True
+started = False
 
 
 # KEY AND MOUSE FUNCTIONS
@@ -38,6 +41,13 @@ def downButtonBinding():
 
 
 def aButtonBinding():
+    global started
+    if started == False:
+        started = True
+        ui.disableTitleText()
+        setupUI()
+        return None
+
     option: ui.OptionSelection = ui.clickCurrentButton()
     if option != None:
         mainOption = option.mainOption
@@ -92,6 +102,8 @@ def aButtonBinding():
     ):
         ui.backToMainSelection()
 
+    transferData()
+
     return None
 
 
@@ -140,8 +152,8 @@ def setup():
         "background": os.path.join(SPRITE_MAIN_FILE_PATH, "background.txt"),
     }
 
-    setupUI()
 
+    ui.earlySetup()
 
 def setupUI():
     gameLogic.main()
@@ -161,7 +173,8 @@ def main():
         # Key binds (I think)
         turtle.listen()
 
-        transferData()
+        if started:
+            transferData()
 
         # Redraw screen
         turtle.update()

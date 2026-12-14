@@ -1,6 +1,7 @@
 from __future__ import annotations
 from gameLogic import Enums
-import os, math, random, sys
+from gameObjects import ui
+import os, math, random, sys, time
 
 # VARIBLES
 pokemonBaseStats = {}
@@ -650,10 +651,11 @@ class Pokemon:
             self.hp = 0
 
         currentLogger.textDisplay(
-            self.getName() + " took " + str(intDamage) + " damage", damage=True
+            self.getName().upper() + " took " + str(intDamage) + " damage", damage=True
         )
+
         currentLogger.textDisplay(
-            self.getName() + " has " + str(self.getHP()) + " HP remaining", damage=True
+            self.getName().upper() + " has " + str(self.getHP()) + " HP remaining", damage=True
         )
 
         if damage.isPhysical():
@@ -2628,32 +2630,32 @@ class Battle:
             self.switchEnemyPokemon(pokemonToSwtichTo)
 
     def switchUserPokemon(self, pokemonToSwitchTo: Pokemon):
+        global switchMon
         if pokemonToSwitchTo == currentBattle.getCurrentUserPokemon():
             return None
         currentLogger.textDisplay(
             "User " + self.getCurrentUserPokemon().getName() + " switched out."
         )
-        self.currentUserPokemon.switchOut()
-        self.currentUserPokemon = pokemonToSwitchTo
-        currentLogger.textDisplay(
-            "User " + self.getCurrentUserPokemon().getName() + " switched in."
-        )
-        self.currentUserPokemon.switchIn()
+
+        switchMon = pokemonToSwitchTo
+
+        ui.animateSwitchUserPokemon(switchUser)
 
         return True
 
     def switchEnemyPokemon(self, pokemonToSwitchTo: Pokemon):
+        global switchMon
         if pokemonToSwitchTo == currentBattle.getCurrentEnemyPokemon():
             return None
         currentLogger.textDisplay(
             "Enemy " + self.getCurrentEnemyPokemon().getName() + " switched out."
         )
-        self.currentEnemyPokemon.switchOut()
-        self.currentEnemyPokemon = pokemonToSwitchTo
-        currentLogger.textDisplay(
-            "Enemy " + self.getCurrentEnemyPokemon().getName() + " switched in."
-        )
-        self.currentEnemyPokemon.switchIn()
+
+        switchMon = pokemonToSwitchTo
+
+        ui.animateSwitchEnemyPokemon(switchEnemy)
+
+        return True
 
     def nextTurn(self):
         for userPokemon in self.getUserTeam().getPokemons():
@@ -2819,6 +2821,32 @@ def autoFillPokemonTeam():
 
     return team
 
+def sendData():
+    ui.setUserAvailableMoves(getUserMoveNames())
+    ui.setUserAvailablePokemon(getUserAliveNoneFormatPokemon())
+
+    ui.setCurrentUserPokemon(getCurrentUserPokemon())
+    ui.setCurrentEnemyPokemon(getCurrentEnemyPokemon())
+
+def switchUser():
+    currentBattle.currentUserPokemon.switchOut()
+    currentBattle.currentUserPokemon = switchMon
+    currentLogger.textDisplay(
+        "User " + currentBattle.getCurrentUserPokemon().getName() + " switched in."
+    )
+    currentBattle.currentUserPokemon.switchIn()
+
+    sendData()
+
+def switchEnemy():
+    currentBattle.currentEnemyPokemon.switchOut()
+    currentBattle.currentEnemyPokemon = switchMon
+    currentLogger.textDisplay(
+        "Enemy " + currentBattle.getCurrentEnemyPokemon().getName() + " switched in."
+    )
+    currentBattle.currentEnemyPokemon.switchIn()
+
+    sendData()
 
 def fillUserTeam():
     # TODO, to let the user choose the team
@@ -2877,7 +2905,7 @@ def moveUserWithMove(move: Move):
     currentLogger.setUserTurn()
     currentLogger.textDisplay(
         "User "
-        + currentBattle.getCurrentUserPokemon().getName()
+        + currentBattle.getCurrentUserPokemon().getName().upper()
         + " moved with "
         + str(move.getMove().value)
     )
@@ -2894,7 +2922,7 @@ def moveEnemyWithMove(move: Move):
     currentLogger.setEnemyTurn()
     currentLogger.textDisplay(
         "Enemy "
-        + currentBattle.getCurrentEnemyPokemon().getName()
+        + currentBattle.getCurrentEnemyPokemon().getName().upper()
         + " moved with "
         + str(move.getMove().value)
     )

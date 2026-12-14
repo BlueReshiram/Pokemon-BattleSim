@@ -2,7 +2,7 @@ import turtle, os, math
 
 def defineGlobalVars():
     global screen, active, objectDirectory, tempFileName, isPenUp, posX, posY, instructions, canvas, mouseDown
-    global mouseX, mouseY, projectDir, savedFilesLocalDir, tempFileDir, Constants, turtlePenSize
+    global mouseX, mouseY, projectDir, savedFilesLocalDir, tempFileDir, Constants, turtlePenSize, charecters, currentChar, currentCharIndex
     screen = turtle.Screen()
     canvas = screen.getcanvas()
     active = True
@@ -19,6 +19,17 @@ def defineGlobalVars():
     objectDirectory = os.path.join(projectDir, "objects/")
     tempFileDir = os.path.join(objectDirectory, tempFileName)
 
+    charecters = [
+        "a", "b", "c", "d", "e", "f", "g", "h", "j", "k", "l", "m", "n", "o", 
+        "p", "q", "r", "s", "t", "u", "v", "w", "y", "x", "z", "0", "1", "2",
+        "3", "4", "5", "6", "7", "8", "9", "A", "B", "C", "D", "E", "F", "G",
+        "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U",
+        "V", "W", "X", "Y", "Z", ",", "-"
+    ]
+
+    currentChar = None
+    currentCharIndex = -1
+
     instructions = {
         "goto" : "a",
         "penup" : "b",
@@ -29,7 +40,7 @@ def defineGlobalVars():
 
     Constants = {
         "normalizeDrawingOrigin" : [0,0],
-        "normalizeDrawingDist" : 200,
+        "normalizeDrawingDist" : 50,
         "textBufferSpace" : 5,
         "charSizeMulti" : 1.5,
         "defualtTextAlignment" : "left",
@@ -416,11 +427,16 @@ def getDrawingHeightFromFile(fileDir: str):
 
 #Gets file path of a letter file: a, b, c, ect
 def getCharecterFileDir(char: str):
-    match char:
-        case " ":
-            return projectDir + "gameObjects/text/letterSPACE.txt"
-        case _:
-            return projectDir + "gameObjects/text/letter" + char.upper() + ".txt"
+    textDir = projectDir + "gameObjects/text/"
+    if char == " ":
+        return textDir + "letterSPACE.txt"
+    if char == "":
+        return textDir + "letter.txt"
+
+    if char.isalpha() and char==char.upper():
+        return textDir + "letterC" + char + ".txt"
+    
+    return textDir + "letter" + char.upper() + ".txt"
 
 #Gets instructions from a file
 def getInstructionsFromFile(fileDir: str):
@@ -863,7 +879,27 @@ def decreasePenSize():
         createAndAddInstruction(instruction="pensize", val=turtlePenSize)
     turtle.pensize(turtlePenSize)
 
+def nextChar():
+    global currentCharIndex, currentChar
+    currentCharIndex += 1
 
+    currentChar = charecters[currentCharIndex]
+
+    writeInstructionsToFile(
+        fileDir=tempFileDir, 
+        doClearFile=True, 
+        instructions=getInstructionsFromFile(
+            fileDir=getCharecterFileDir(currentChar)
+        ))
+
+    drawObject(clearTurtle=True)
+
+def saveCurrentChar():
+    writeInstructionsToFile(
+        fileDir=getCharecterFileDir(currentChar),
+        doClearFile=True,
+        instructions=getInstructionsFromFile(fileDir=tempFileDir)
+    )
 
 #Main setup method
 def setup(
@@ -907,6 +943,8 @@ def setup(
         screen.onkey(undoButtonBinding, "x")
         screen.onkey(increasePensize, "u")
         screen.onkey(decreasePenSize, "i")
+        screen.onkey(nextChar, "v")
+        screen.onkey(saveCurrentChar, "h")
 
 
 
@@ -965,6 +1003,14 @@ def testingSetup():
         testTurtle.goto(distance * math.cos(angle), distance * math.sin(angle))
 
     testTurtle.penup()
+
+    testTurtle.goto(0,-distance)
+    testTurtle.pendown()
+    testTurtle.heading = 0
+    testTurtle.forward(100)
+    testTurtle.backward(200)
+    testTurtle.penup()
+
     testTurtle.goto(0,0)
     testTurtle.shape("circle")
     testTurtle.shapesize(0.25)
@@ -999,7 +1045,7 @@ def start():
 def main():
 
     setup(
-        doClearTempFile=False,
+        doClearTempFile=True,
         doTestingSetup=True,
         doBindDrawings=True
     )

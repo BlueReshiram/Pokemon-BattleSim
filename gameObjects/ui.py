@@ -1,6 +1,6 @@
 from __future__ import annotations
 from objectCreation import objectCreator
-import sys
+import sys, time
 
 
 class CurrentPokemonSprite:
@@ -13,7 +13,7 @@ class CurrentPokemonSprite:
         self.sprite = Sprite(
             name="PokemonSprite",
             drawInstructions=self.drawInstructions,
-            pos=self.position,
+            pos=[0,0],
         )
 
         update()
@@ -23,9 +23,18 @@ class CurrentPokemonSprite:
             self.drawInstructions = getCurrentUserPokemonDrawInstructions()
         else:
             self.drawInstructions = getCurrentEnemyPokemonDrawInstructions()
+
+        self.drawInstructions = objectCreator.offsetDrawingInstructions(
+            instructions=self.drawInstructions, 
+            offset=self.position
+        )
+
         if doUpdateDrawInstructions:
             self.drawInstructions.insert(0, ["pensize", 3])
             self.sprite.setDrawInstructions(self.drawInstructions)
+
+
+    
 
     def update(self):
         self.updateDrawInstructions()
@@ -195,6 +204,8 @@ class Sprite:
         self.canvas = None
 
     def deleteSprite(self):
+        self.setDrawInstructions([])
+        self.drawSprite()
         if self.canvas != None:
             self.canvas.removeSprite((self.getID()))
 
@@ -1106,6 +1117,53 @@ def backToMainSelection(shouldReselectMainOption: bool = True):
     if shouldReselectMainOption:
         reselectMainOption()
 
+def disableTitleText():
+    global titleText
+    titleText.deleteSprite()
+    battleSim.deleteSprite()
+    pressAToStart.deleteSprite()
+
+def animateSwitchUserPokemon(switchFunc: function):
+    STEPS = 30
+
+    for i in range(STEPS):
+        newPos = objectCreator.addPositions(userPokemonSprite.position, [-STEPS/2, 0])
+        userPokemonSprite.position = newPos
+        userPokemonSprite.update()
+        time.sleep(0.05)
+
+    switchFunc()
+
+    userPokemonSprite.drawInstructions = getCurrentUserPokemonDrawInstructions()
+    userPokemonSprite.updateDrawInstructions(doUpdateDrawInstructions=True)
+
+    for i in range(STEPS):
+        newPos = objectCreator.addPositions(userPokemonSprite.position, [STEPS/2, 0])
+        userPokemonSprite.position = newPos
+        userPokemonSprite.update()
+        time.sleep(0.05)
+
+    
+
+def animateSwitchEnemyPokemon(switchFunc: function):
+    STEPS = 30
+    
+    for i in range(STEPS):
+        newPos = objectCreator.addPositions(enemyPokemonSprite.position, [STEPS/2, 0])
+        enemyPokemonSprite.position = newPos
+        enemyPokemonSprite.update()
+        time.sleep(0.05)
+
+    switchFunc()
+
+    enemyPokemonSprite.drawInstructions = getCurrentUserPokemonDrawInstructions()
+    enemyPokemonSprite.updateDrawInstructions(doUpdateDrawInstructions=True)
+
+    for i in range(STEPS):
+        newPos = objectCreator.addPositions(enemyPokemonSprite.position, [-STEPS/2, 0])
+        enemyPokemonSprite.position = newPos
+        enemyPokemonSprite.update()
+        time.sleep(0.05)
 
 # CONSTANTS
 spriteIDS = 0
@@ -1205,6 +1263,50 @@ def setup():
 
     reselectMainOption()
 
+
+def earlySetup():
+    global projectDirectory, titleText, battleSim, pressAToStart
+    projectDirectory = objectCreator.projectDir
+
+    titleText = Sprite(
+        name="TitleTextSprite",
+        drawInstructions=objectCreator.generateTextInstructions(
+            position=[0,175],
+            text="Pokemon",
+            a="center",
+            aTop="center",
+            s=2,
+            thickness=3
+        )
+    )
+
+    battleSim = Sprite(
+        name="Battle Simulator",
+        drawInstructions=objectCreator.generateTextInstructions(
+            position=[0,0],
+            text="Battle Simulator",
+            a="center",
+            aTop="center",
+            s=0.7,
+            thickness=2
+        )
+    )
+
+    pressAToStart = Sprite(
+        name="pressButton",
+        drawInstructions=objectCreator.generateTextInstructions(
+            position=[0,-225],
+            text="- press Q to start -",
+            a="center",
+            aTop="center",
+            s=0.2,
+            thickness=4
+        )
+    )
+
+    pressAToStart.drawSprite()
+    battleSim.drawSprite()
+    titleText.drawSprite()
 
 def update():
     currentCanvas.update()
